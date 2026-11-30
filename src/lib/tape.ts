@@ -3,12 +3,20 @@ import type { Candle, CompareAxis } from "@/lib/types";
 
 export type MinutePoint = { time: number; value: number };
 
-export const latestMinute = () => Math.floor(Date.now() / 60000) * 60;
-export const minuteAt = (fraction: number, start: number) =>
-  start + Math.round(Math.max(0, Math.min(fraction, 1)) * 30) * 60;
+/** Epoch seconds for today's Beijing chart window, regardless of the host timezone. */
+export function chartSession(now = Date.now() / 1000) {
+  const midnight = Math.floor((now + 8 * 3600) / 86400) * 86400 - 8 * 3600;
+  const start = midnight + (9 * 60 + 10) * 60;
+  const end = midnight + (22 * 60 + 30) * 60;
+  const ticks = [start, ...[12, 15, 18, 21].map((hour) => midnight + hour * 3600), end];
+  return { start, end, ticks };
+}
 
-export function inWindow(bars: Candle[], end: number) {
-  return bars.filter((bar) => bar.time >= end - 1800 && bar.time <= end);
+export const minuteAt = (fraction: number, start: number, end: number) =>
+  start + Math.round((Math.max(0, Math.min(fraction, 1)) * (end - start)) / 60) * 60;
+
+export function inWindow(bars: Candle[], start: number, end: number) {
+  return bars.filter((bar) => bar.time >= start && bar.time <= end);
 }
 
 export function segments<T extends { time: number }>(points: T[]) {

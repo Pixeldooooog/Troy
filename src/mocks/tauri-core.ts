@@ -1,3 +1,4 @@
+import { chartSession } from "@/lib/tape";
 /**
  * Stand-in for @tauri-apps/api/core in `npm run dev:mock`, so the UI can be
  * developed in a browser without the Rust core. Prices are random walks.
@@ -96,6 +97,12 @@ function walk(count: number, step: number, base: number, end: number): Candle[] 
   });
 }
 
+function sessionBars(step: number, price: number) {
+  const { start, end } = chartSession(now());
+  const last = Math.min(end, Math.floor(now() / step) * step);
+  return walk(Math.max(0, 1 + (last - start) / step), step, price, last);
+}
+
 type Args = Record<string, unknown>;
 export async function invoke<T>(command: string, args: Args = {}): Promise<T> {
   const price = readings.find((r) => r.market === args.market)?.quote?.price ?? 900;
@@ -118,7 +125,7 @@ export async function invoke<T>(command: string, args: Args = {}): Promise<T> {
           const official = r.market === "xauusd_live_proxy" || r.market === "usd_cny";
           return {
             market: r.market,
-            intraday: walk(30, 60, p, Math.floor(now() / 60) * 60),
+            intraday: sessionBars(60, p),
             prev_close: p * (1 - (Math.random() - 0.5) * 0.01),
             basis: official ? "official" : "local",
           };
@@ -140,7 +147,7 @@ export async function invoke<T>(command: string, args: Args = {}): Promise<T> {
         return null;
       case "history": {
         const s = args.seconds as number;
-        return walk(1800 / s, s, price, Math.floor(now() / s) * s);
+        return sessionBars(s, price);
       }
       case "calendar": {
         const step = { day: 86400, week: 604800, month: 2592000 }[args.period as string]!;

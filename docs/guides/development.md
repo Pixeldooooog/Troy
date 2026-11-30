@@ -1,13 +1,13 @@
 # 如何在本地开发与调试 Troy
 
-最后更新：2026-11-29
+状态：生效　　最后更新：2026-11-29
 
 适用于：修改 Troy 界面、Rust 核心或桌面宿主的开发者。
 
 ## 环境要求
 
 - Node.js 22 LTS（22.13 或更高小版本）与 npm。
-- 桌面模式还需要稳定版 Rust。
+- 文档检查需要 Python 3，桌面模式还需要稳定版 Rust。
 - macOS：Xcode Command Line Tools。
 - Windows：MSVC C++ Build Tools、Windows SDK 和 WebView2。可在装有 GNU Make 的 Git Bash 中运行 make 命令，也可在 PowerShell 直接启动桌面调试。
 
@@ -20,7 +20,7 @@
 | `make setup` | 安装锁定的前端依赖，启用提交钩子                                                       |
 | `make dev`   | 在浏览器打开模拟行情界面，适合调整布局、深浅色与交互。只需要 Node.js、npm 和 Make      |
 | `make app`   | 启动使用真实数据源的 Troy Dev。前端支持热更新，Rust 改动会重新编译，原生日志在终端输出 |
-| `make check` | 检查版本一致性和格式，运行 ESLint、Vitest、前端构建、Rust 测试和 Clippy                |
+| `make check` | 运行文档检查，检查版本一致性和格式，运行 ESLint、Vitest、前端构建、Rust 测试和 Clippy  |
 | `make test`  | 只运行前端与 Rust 测试                                                                 |
 | `make build` | 构建前端与桌面宿主（发布产物由云端流水线构建，见[发布指南](release.md)）               |
 | `make clean` | 删除前端构建输出与 Rust 编译缓存                                                       |
@@ -32,6 +32,8 @@
 npm ci
 npm run tauri -- dev --config src-tauri/tauri.dev.conf.json
 ```
+
+仅检查文档时，在根目录运行 `python3 scripts/check-docs`。它检查目录、状态、索引和相对链接。
 
 ## 调试环境
 

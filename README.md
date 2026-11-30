@@ -63,6 +63,8 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 | **Price alerts**    | Set a target per market. Drag its chart line or click its price tag, type a value and press Enter. A qualifying quote at or below the target triggers once and re-arms after a rise above it. Reopen the window from the Mac menu bar or Windows tray.                         |
 | **Settings**        | Use the gear at the bottom left to change language, theme, market colors, launch at login and automatic update checks. When a new stable release is available, Troy offers its download page. In Settings you can also choose to install a matching signed update and restart. |
 
+**In development after 2.1.1.** Open Calculator in the sidebar to estimate the break-even sale price for all or part of a bank gold holding. Enter the purchase amount and verify the fees for your channel. Intraday charts in the development build span 09:10–22:30 Beijing time.
+
 <a id="markets"></a>
 
 ## Markets
@@ -90,15 +92,15 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 2. The **Overview** shows your holdings, relative performance, benchmarks and the price ranking. Click any card or ticker item for details.
 3. On a market's page, **pin it to the menu bar or tray** or **set a price alert**.
 
-| Shortcut                   | Action         |
-| :------------------------- | :------------- |
-| <kbd>⌘</kbd> <kbd>1</kbd>  | Go to overview |
-| <kbd>⌘</kbd> <kbd>\\</kbd> | Toggle sidebar |
-| <kbd>⌘</kbd> <kbd>,</kbd>  | Open settings  |
+| Shortcut                  | Action         |
+| :------------------------ | :------------- |
+| <kbd>⌘</kbd> <kbd>1</kbd> | Go to overview |
+| <kbd>⌘</kbd> <kbd>\</kbd> | Toggle sidebar |
+| <kbd>⌘</kbd> <kbd>,</kbd> | Open settings  |
 
 Use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows.
 
-On macOS, closing the window, pressing <kbd>⌘</kbd> <kbd>Q</kbd> or quitting from the Dock hides the window and Dock icon while sampling continues. Choose **打开 Troy** in the menu bar to bring it back and **退出 Troy** to quit.
+On macOS, closing the window, pressing <kbd>⌘</kbd> <kbd>Q</kbd> or quitting from the Dock hides the window and Dock icon while sampling continues. Choose **Open Troy** in the menu bar to bring it back and **Quit Troy** to quit.
 
 <a id="faq"></a>
 
@@ -128,7 +130,7 @@ Holdings and preferences are stored on this computer in `quotes.sqlite3` alongsi
 <details>
 <summary><b>Why are parts of the chart blank?</b></summary>
 
-Charts only draw quotes this computer actually observed. Periods when the computer slept or a source was down stay blank instead of being interpolated.
+The SGE intraday chart uses minutes published by the exchange. Other markets use quotes sampled on this computer. Missing minutes leave gaps in the chart.
 
 </details>
 
@@ -154,12 +156,13 @@ From 2.1 the app identifier is `com.pixeldooooog.troy` (it was `local.goldmonito
 make setup   # install locked dependencies and enable git hooks
 make dev     # work on the UI in a browser with simulated quotes
 make app     # start the native Troy Dev app with live feeds
-make check   # versions, formatting, ESLint, Vitest, build, Rust tests and Clippy
+make check   # docs, versions, formatting, ESLint, Vitest, build, Rust tests and Clippy
 ```
 
 - [Development guide](docs/guides/development.md) (Chinese): toolchain, debugging, local data
 - [Architecture](docs/architecture.md) (Chinese): how sampling, storage and alerts run in one Rust process
 - [Release guide](docs/guides/release.md) (Chinese): CI, update signing and the release pipeline
+- [Documentation index](docs/README.md) (Chinese)
 - [AGENTS.md](AGENTS.md): conventions for contributors and AI coding agents
 
 ## License

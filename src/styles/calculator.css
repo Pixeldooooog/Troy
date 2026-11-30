@@ -1,0 +1,78 @@
+.calc-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  max-width: 960px;
+}
+.calc-section,
+.calc-result {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.calc-section h2 {
+  margin-bottom: 12px;
+}
+.calc-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.calc-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.calc-input input {
+  width: 104px;
+  text-align: right;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.calc-layout small,
+.calc-result p {
+  color: var(--muted);
+}
+.calc-result {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 48px;
+}
+.calc-result h2 {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.calc-result strong {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.calc-result p {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+.calc-fees {
+  grid-column: 1/-1;
+}
+.calc-fees p,
+.calc-fees summary {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin: 8px 0;
+}
+.calc-fees summary {
+  cursor: pointer;
+}
+.calc-rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 0 24px;
+}

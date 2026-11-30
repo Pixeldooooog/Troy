@@ -1,4 +1,6 @@
 import { api } from "@/lib/api";
+import { Calculator } from "@/pages/Calculator";
+import { emptyTrade } from "@/lib/breakEven";
 import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Sidebar, type Page } from "@/components/Sidebar";
@@ -28,6 +30,7 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const [trade, setTrade] = useState(emptyTrade);
   const [chartType, setChartType] = useState<View>("line");
   const [list, setList] = useState("all");
   const markets = watchlistMarkets(list, settings?.held ?? []);
@@ -96,7 +99,10 @@ export function App() {
                     openSettings={() => go({ kind: "settings" })}
                   />
                 )}
-                {id !== "overview" && id !== "settings" && (
+                {id === "calculator" && (
+                  <Calculator readings={data?.readings ?? []} trade={trade} update={setTrade} />
+                )}
+                {id !== "overview" && id !== "settings" && id !== "calculator" && (
                   <MarketDetail
                     market={id}
                     chartType={chartType}

@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useNow } from "@/hooks/useNow";
 import { useT } from "@/i18n";
 import { clock, fmt, signed } from "@/lib/format";
 import { isCny, OUNCE, SGE, SPOT, unitOf } from "@/lib/markets";
 import type { Candle, CompareAxis } from "@/lib/types";
-import { inWindow, latestMinute, linePath, minuteAt, quotePoints, segments } from "@/lib/tape";
+import { inWindow, chartSession, linePath, minuteAt, quotePoints, segments } from "@/lib/tape";
 import { useSettings } from "@/store/settings";
 
 export type Line = { id: string; label: string; color: string; bars: Candle[]; dash?: string };
@@ -21,9 +22,9 @@ function niceStep(span: number, count: number) {
 export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: number | null }) {
   const t = useT();
   const [settings, update] = useSettings();
-  const [hidden, setHidden] = useState<string[]>([]);
+  const [choices, setChoices] = useState<Partial<Record<CompareAxis, Record<string, boolean>>>>({});
   const [cursor, setCursor] = useState<number | null>(null);
-  const [focus, setFocus] = useState<string | null>(null);
+  const [hovered, setFocus] = useState<string | null>(null);
   const fillId = "cmp" + useId().replace(/[^\w-]/g, "");
   const plot = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(480);
@@ -47,8 +48,9 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
         ? t.fxBasis(fmt(cnyPerUsd, 4))
         : t.fxMissing
       : t.nativeOnly;
-  const end = latestMinute(),
-    start = end - 1800;
+  const now = useNow();
+  const { start, end, ticks: timeTicks } = chartSession(now);
+  const latest = Math.max(start, Math.min(end, Math.floor(now / 60) * 60));
   const active = cursor != null && cursor >= start && cursor <= end ? cursor : null;
   const series = lines.flatMap((line) => {
     let scale = 1;
@@ -59,10 +61,12 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
       !(axis === "usd" && line.id === SPOT)
     )
       return [];
-    const pts = quotePoints(inWindow(line.bars, end), axis, scale);
+    const pts = quotePoints(inWindow(line.bars, start, end), axis, scale);
     return [{ ...line, pts, runs: segments(pts) }];
   });
-  const shown = series.filter((s) => !hidden.includes(s.id));
+  const isVisible = (id: string) => choices[axis]?.[id] ?? id === series[0]?.id;
+  const shown = series.filter((s) => isVisible(s.id));
+  const focus = hovered && isVisible(hovered) ? hovered : null;
   const values = shown.flatMap((s) => s.pts.map((p) => p.value));
   const baseline = relative ? 0 : null;
   const range = values.length ? values : [0];
@@ -81,7 +85,7 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
     top = 10,
     bottom = 300,
     height = 324;
-  const x = (time: number) => left + ((time - start) / 1800) * (right - left);
+  const x = (time: number) => left + ((time - start) / (end - start)) * (right - left);
   const y = (price: number) => top + ((ymax - price) / (ymax - ymin)) * (bottom - top);
   const display = (n: number) => (axis === "percent" ? signed(n) + "%" : fmt(n));
   const tickLabel = (n: number) =>
@@ -103,19 +107,23 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
   const inspection = shown.map((s) => ({ ...s, p: s.pts.find((p) => p.time === active) }));
   return (
     <div className="compare-chart">
-      <div className="compare-top" title={t.last30 + " · " + t.minuteClose + " · " + note}>
+      <div className="compare-top" title={t.sessionHours + " · " + t.minuteClose + " · " + note}>
         <div className="series-legend">
           {series.map((s) => (
             <button
               key={s.id}
               type="button"
-              aria-pressed={!hidden.includes(s.id)}
+              aria-pressed={isVisible(s.id)}
               onPointerEnter={() => !isRef(s.id) && setFocus(s.id)}
               onPointerLeave={() => setFocus(null)}
               onClick={() =>
-                setHidden((ids) =>
-                  ids.includes(s.id) ? ids.filter((id) => id !== s.id) : [...ids, s.id],
-                )
+                setChoices((previous) => ({
+                  ...previous,
+                  [axis]: {
+                    ...previous[axis],
+                    [s.id]: !(previous[axis]?.[s.id] ?? s.id === series[0]?.id),
+                  },
+                }))
               }
             >
               <i style={{ background: s.color }} />
@@ -150,11 +158,11 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
           role="slider"
           aria-label={t.inspectTrend}
           aria-valuemin={0}
-          aria-valuemax={30}
-          aria-valuenow={((active ?? end) - start) / 60}
+          aria-valuemax={(end - start) / 60}
+          aria-valuenow={((active ?? latest) - start) / 60}
           aria-valuetext={
             active == null
-              ? clock(end, false)
+              ? clock(latest, false)
               : [
                   clock(active, false),
                   ...inspection.map(
@@ -163,10 +171,10 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
                   ),
                 ].join(" · ")
           }
-          onFocus={() => setCursor((c) => c ?? end)}
+          onFocus={() => setCursor((c) => c ?? latest)}
           onBlur={() => setCursor(null)}
           onKeyDown={(e) => {
-            const current = active ?? end;
+            const current = active ?? latest;
             if (e.key === "ArrowLeft") setCursor(Math.max(start, current - 60));
             else if (e.key === "ArrowRight") setCursor(Math.min(end, current + 60));
             else if (e.key === "Home") setCursor(start);
@@ -183,7 +191,7 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
             setCursor(
               point.x < left || point.x > right || point.y > bottom || point.y < top
                 ? null
-                : minuteAt((point.x - left) / (right - left), start),
+                : minuteAt((point.x - left) / (right - left), start, end),
             );
           }}
         >
@@ -199,24 +207,17 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
             <line className="zero" x1={left} x2={right} y1={y(baseline)} y2={y(baseline)} />
           )}
           <line className="baseline" x1={left} x2={right} y1={bottom} y2={bottom} />
-          {[1, 2].map((i) => (
-            <line
-              key={i}
-              className="grid tick"
-              x1={x(start + i * 600)}
-              x2={x(start + i * 600)}
-              y1={top}
-              y2={bottom}
-            />
+          {timeTicks.slice(1, -1).map((tick) => (
+            <line key={tick} className="grid tick" x1={x(tick)} x2={x(tick)} y1={top} y2={bottom} />
           ))}
-          {[0, 1, 2, 3].map((i) => (
+          {timeTicks.map((tick, i) => (
             <text
-              key={i}
-              x={x(start + i * 600)}
+              key={tick}
+              x={x(tick)}
               y={height - 6}
-              textAnchor={i === 0 ? "start" : i === 3 ? "end" : "middle"}
+              textAnchor={i === 0 ? "start" : i === timeTicks.length - 1 ? "end" : "middle"}
             >
-              {clock(start + i * 600, false)}
+              {clock(tick, false)}
             </text>
           ))}
           {/* References first so holdings draw on top. */}
@@ -250,7 +251,7 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
                         key={run[0].time}
                         cx={x(run[0].time)}
                         cy={y(run[0].value)}
-                        r={2.2}
+                        r={1.4}
                         fill="currentColor"
                       />
                     ) : (
@@ -259,7 +260,8 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
                         d={linePath(run, x, y)}
                         fill="none"
                         stroke="currentColor"
-                        strokeWidth={2}
+                        strokeWidth={1.25}
+                        vectorEffect="non-scaling-stroke"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -271,7 +273,7 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
           {active == null &&
             tags.map(({ s, last, ty }) => (
               <g key={s.id} className={"end-tag" + (focus && focus !== s.id ? " dim" : "")}>
-                <circle cx={x(last.time)} cy={y(last.value)} r="3.2" fill={s.color} />
+                <circle cx={x(last.time)} cy={y(last.value)} r="2.2" fill={s.color} />
                 <rect x={right + 3} y={ty - 8.5} width="58" height="17" rx="4" fill={s.color} />
                 <text x={right + 32} y={ty + 4} textAnchor="middle">
                   {display(last.value)}
@@ -288,10 +290,10 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
                       key={s.id}
                       cx={x(active)}
                       cy={y(s.p.value)}
-                      r="3.5"
+                      r="2.8"
                       fill={s.color}
                       stroke="var(--panel)"
-                      strokeWidth="1.5"
+                      strokeWidth="1.2"
                     />
                   ),
               )}

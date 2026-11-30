@@ -24,7 +24,11 @@ const bankMarks: Record<string, string> = {
   ICBC: icbcMark,
 };
 
-export type Page = { kind: "overview" } | { kind: "settings" } | { kind: "market"; id: string };
+export type Page =
+  | { kind: "overview" }
+  | { kind: "settings" }
+  | { kind: "calculator" }
+  | { kind: "market"; id: string };
 
 export function Sidebar({
   data,
@@ -177,6 +181,16 @@ export function Sidebar({
             ↑{!collapsed && <span>{t.updateAvailable(updateVersion)}</span>}
           </button>
         )}
+        <button
+          className="navitem"
+          aria-current={page.kind === "calculator" || undefined}
+          title={t.calc.title}
+          aria-label={t.calc.title}
+          onClick={() => go({ kind: "calculator" })}
+        >
+          {icon.calculator}
+          {!collapsed && <span>{t.calc.title}</span>}
+        </button>
         <div className="foot-row">
           <button
             className="navitem"

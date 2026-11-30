@@ -2,19 +2,18 @@ import { useId, useState } from "react";
 import { useT } from "@/i18n";
 import { clock, fmt, trendClass, type Trend } from "@/lib/format";
 import type { Candle } from "@/lib/types";
-import { inWindow, latestMinute, linePath, minuteAt, segments } from "@/lib/tape";
+import { inWindow, chartSession, linePath, minuteAt, segments } from "@/lib/tape";
 
 export function Sparkline({ bars, trend, unit }: { bars: Candle[]; trend?: Trend; unit: string }) {
   const t = useT();
   const fillId = "fill" + useId().replace(/[^\w-]/g, "");
   const [hover, setHover] = useState<number | null>(null);
-  const end = latestMinute(),
-    start = end - 1800;
-  const points = inWindow(bars, end).map((b) => ({ time: b.time, value: b.close }));
+  const { start, end } = chartSession();
+  const points = inWindow(bars, start, end).map((b) => ({ time: b.time, value: b.close }));
   const amounts = points.map((p) => p.value);
   const low = Math.min(...amounts),
     high = Math.max(...amounts);
-  const x = (time: number) => 2 + ((time - start) / 1800) * 116;
+  const x = (time: number) => 2 + ((time - start) / (end - start)) * 116;
   const y = (v: number) => (high === low ? 20 : 3 + ((high - v) / (high - low)) * 34);
   const active = hover != null && hover >= start && hover <= end ? hover : null;
   const sample = points.find((p) => p.time === active);
@@ -29,7 +28,7 @@ export function Sparkline({ bars, trend, unit }: { bars: Candle[]; trend?: Trend
         onPointerLeave={() => setHover(null)}
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
-          setHover(minuteAt((((e.clientX - rect.left) / rect.width) * 120 - 2) / 116, start));
+          setHover(minuteAt((((e.clientX - rect.left) / rect.width) * 120 - 2) / 116, start, end));
         }}
       >
         <defs>

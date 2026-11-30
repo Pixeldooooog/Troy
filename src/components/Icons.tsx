@@ -1,5 +1,11 @@
 /** Small stroke icons, coloured by currentColor. */
 export const icon = {
+  calculator: (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <rect x="2.5" y="1.5" width="11" height="13" rx="2" />
+      <path d="M5 5h6M5 8h2m2 0h2m-6 3h2m2 0h2" />
+    </svg>
+  ),
   drawer: (
     <svg viewBox="0 0 16 16" aria-hidden>
       <path d="M1.5 7.5 3.6 3h8.8l2.1 4.5V12a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12z" />

@@ -40,7 +40,7 @@ export type Basis = "official" | "local";
 /** Overview data for one market (monitor::Trend). */
 export type Trend = {
   market: string;
-  /** 1-minute bars over the last 30 minutes in the market's own unit. */
+  /** 1-minute bars within the Beijing chart session in the market's own unit. */
   intraday: Candle[];
   prev_close: number | null;
   basis: Basis | null;

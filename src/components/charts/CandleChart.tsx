@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { chartSession } from "@/lib/tape";
 import { useNow } from "@/hooks/useNow";
 import { useT } from "@/i18n";
 import type { Candle, View } from "@/lib/types";
@@ -59,11 +60,9 @@ export function CandleChart({
         })
       : clock(ts);
   const interval = chartType === "month" ? 30 * 86400 : chartType === "week" ? 7 * 86400 : 86400;
-  const end =
-    calendar && bars.length
-      ? bars[bars.length - 1].time + interval / 2
-      : Math.floor(now / seconds) * seconds;
-  const start = calendar && bars.length ? bars[0].time - interval / 2 : end - 1800;
+  const session = chartSession(now);
+  const end = calendar && bars.length ? bars[bars.length - 1].time + interval / 2 : session.end;
+  const start = calendar && bars.length ? bars[0].time - interval / 2 : session.start;
   const line = chartType === "line";
   const last = bars[bars.length - 1];
   const min = Math.min(target ?? Infinity, ...bars.map((b) => (line ? b.close : b.low))),
@@ -162,7 +161,7 @@ export function CandleChart({
         viewBox="0 0 726 272"
         role="group"
         aria-label={
-          calendar ? "本机历史采样 K 线" : line ? "最近三十分钟分时折线" : "最近三十分钟采样 K 线"
+          calendar ? "本机历史采样 K 线" : line ? "北京时间分时折线" : "北京时间分钟 K 线"
         }
         onPointerLeave={() => setHover(null)}
         onPointerMove={(e) => {
@@ -197,7 +196,7 @@ export function CandleChart({
                 ].includes(i),
               )
               .map((b) => b.time)
-          : [0, 1, 2, 3].map((i) => start + i * 600)
+          : session.ticks
         ).map((tick, i, ticks) => (
           <g key={i}>
             {i > 0 && i < ticks.length - 1 && (
@@ -257,7 +256,8 @@ export function CandleChart({
                 key={run[0].time}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.6"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
                 d={run.map((b, i) => (i ? "L" : "M") + x(b.time) + " " + y(b.close)).join(" ")}
               />
@@ -275,7 +275,7 @@ export function CandleChart({
                   key={b.time}
                   cx={x(b.time)}
                   cy={y(b.close)}
-                  r={b === active ? 3 : 2}
+                  r={b === active ? 2 : 1.3}
                   fill="currentColor"
                 />
               ))}

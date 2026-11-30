@@ -277,7 +277,7 @@ export function MarketDetail({
           target={ready ? limit : undefined}
           bars={ready ? bars : []}
           seconds={seconds}
-          note={calendar ? t.localCalendar : t.last30}
+          note={calendar ? t.localCalendar : t.sessionHours}
           unit={chartUnit}
           empty={
             converted && !rate

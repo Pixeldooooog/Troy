@@ -68,7 +68,7 @@ pub enum Basis {
 #[derive(Clone, Serialize)]
 pub struct Trend {
     pub market: Instrument,
-    /// 1-minute bars over the last 30 minutes in the market's own unit.
+    /// 1-minute bars within the Beijing chart session in the market's own unit.
     pub intraday: Vec<Candle>,
     pub prev_close: Option<f64>,
     pub basis: Option<Basis>,
@@ -90,7 +90,7 @@ struct State {
     store: Store,
     quotes: BTreeMap<Instrument, Quote>,
     attempts: BTreeMap<Instrument, Option<String>>,
-    minutes: Vec<(i64, f64)>,
+    minutes: BTreeMap<i64, f64>,
     revision: u64,
     storage_error: Option<String>,
 }
@@ -118,7 +118,7 @@ impl Monitor {
             store,
             quotes,
             attempts: BTreeMap::new(),
-            minutes: vec![],
+            minutes: BTreeMap::new(),
             revision: 0,
             storage_error: None,
         }))))
@@ -154,7 +154,14 @@ impl Monitor {
                     let success = result.is_ok();
                     if let Ok(points) = result {
                         let mut state = monitor.0.lock().unwrap();
-                        state.minutes = points;
+                        // The exchange starts a new feed at night; keep today's earlier minutes.
+                        let midnight = CalendarPeriod::Day
+                            .bucket(Utc::now().timestamp())
+                            .unwrap_or(0);
+                        state.minutes.retain(|&time, _| time >= midnight);
+                        state
+                            .minutes
+                            .extend(points.into_iter().filter(|(time, _)| *time >= midnight));
                         state.revision += 1;
                     }
                     (60, success)
@@ -315,17 +322,22 @@ impl Monitor {
         now: i64,
     ) -> Result<Vec<Candle>> {
         ensure!(matches!(seconds, 60 | 300), "周期应为 1 或 5 分钟");
-        let start = now - 1800;
+        let midnight = CalendarPeriod::Day
+            .bucket(now)
+            .ok_or_else(|| anyhow::anyhow!("Invalid chart date"))?;
+        let start = midnight + (9 * 60 + 10) * 60;
+        // Include all observations in the final 22:30 minute, never later buckets.
+        let end = now.min(midnight + (22 * 60 + 31) * 60 - 1);
         let points = if m == Instrument::Sge {
             // Only the exchange's minute feed supplies intraday timestamps.
             // Polling the delayed table after close must not create fresh candles.
             s.minutes
                 .iter()
-                .copied()
-                .filter(|(t, _)| (start..=now).contains(t))
+                .filter(|(t, _)| (start..=end).contains(t))
+                .map(|(&time, &price)| (time, price))
                 .collect()
         } else {
-            s.store.points(m, start, now)?
+            s.store.points(m, start, end)?
         };
         let fx = s
             .quotes
