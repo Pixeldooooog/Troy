@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Check a repository against Pixeldooooog documentation standards.
+
+Spec: standards/03-documentation.md, standards/08-agents.md.
+Usage: check-docs [repo-root]   (default: current directory)
+Exit status 1 when any error is found; warnings do not fail.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+DOC_DIRS = {"specs", "decisions", "plans", "guides", "research", "archive", "assets"}
+DOC_ROOT_FILES = {"README.md", "architecture.md"}
+ROOT_MARKDOWN = {
+    "README.md", "README.zh-CN.md", "AGENTS.md", "CLAUDE.md", "CHANGELOG.md",
+    "CONTRIBUTING.md", "SECURITY.md", "SKILL.md", "LICENSE.md",
+}
+STATUS_RE = re.compile(r"(状态|最后更新|日期)[:：]")
+KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*(\.[a-z0-9-]+)?\.md$")
+ADR_RE = re.compile(r"^\d{4}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
+LINK_RE = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+AGENTS_MAX_LINES = 200
+NESTED_AGENTS_MAX_LINES = 80
+MAX_ACTIVE_PLANS = 3
+
+errors: list[str] = []
+warnings: list[str] = []
+
+
+def rel(path: Path, root: Path) -> str:
+    return str(path.relative_to(root))
+
+
+def prose_lines(text: str):
+    """Yield (line_no, line) outside fenced code blocks."""
+    fenced = False
+    for no, line in enumerate(text.splitlines(), 1):
+        if FENCE_RE.match(line):
+            fenced = not fenced
+            continue
+        if not fenced:
+            yield no, line
+
+
+def check_root(root: Path) -> None:
+    for path in sorted(root.glob("*.md")):
+        if path.name not in ROOT_MARKDOWN:
+            errors.append(f"{path.name}: design/plan documents belong in docs/, not the repository root")
+    agents = root / "AGENTS.md"
+    if not agents.is_file():
+        errors.append("AGENTS.md is missing")
+    else:
+        lines = agents.read_text(encoding="utf-8").count("\n") + 1
+        if lines > AGENTS_MAX_LINES:
+            warnings.append(f"AGENTS.md has {lines} lines (target ≤ {AGENTS_MAX_LINES}); move procedures to skills and background to docs")
+    claude = root / "CLAUDE.md"
+    if not claude.is_file():
+        errors.append("CLAUDE.md is missing (it should contain only `@AGENTS.md`)")
+    elif claude.read_text(encoding="utf-8").strip() != "@AGENTS.md":
+        errors.append("CLAUDE.md must contain only `@AGENTS.md`; put instructions in AGENTS.md")
+    if (root / "CLAUDE.local.md").exists():
+        errors.append("CLAUDE.local.md stops Claude Code from reading AGENTS.md; move personal notes to ~/.claude/")
+    for nested in root.rglob("AGENTS.md"):
+        if nested == agents or any(p in {"node_modules", "target", "dist", ".git"} for p in nested.parts):
+            continue
+        lines = nested.read_text(encoding="utf-8").count("\n") + 1
+        if lines > NESTED_AGENTS_MAX_LINES:
+            warnings.append(f"{rel(nested, root)} has {lines} lines (target ≤ {NESTED_AGENTS_MAX_LINES})")
+        if (nested.parent / "CLAUDE.md").exists():
+            warnings.append(f"{rel(nested.parent, root)}/CLAUDE.md: subdirectories need only AGENTS.md")
+
+
+def check_docs(root: Path) -> list[Path]:
+    docs = root / "docs"
+    if not docs.is_dir():
+        errors.append("docs/ is missing")
+        return []
+    for entry in sorted(docs.iterdir()):
+        if entry.name.startswith("."):
+            continue
+        if entry.is_dir() and entry.name not in DOC_DIRS:
+            errors.append(f"docs/{entry.name}/: only {', '.join(sorted(DOC_DIRS))} are allowed under docs/")
+        if entry.is_file() and entry.name not in DOC_ROOT_FILES:
+            errors.append(f"docs/{entry.name}: only README.md and architecture.md may sit in docs/; move it into a typed subdirectory")
+    if not (docs / "README.md").is_file():
+        errors.append("docs/README.md (documentation index) is missing")
+
+    files = sorted(p for p in docs.rglob("*.md") if "assets" not in p.relative_to(docs).parts)
+    for path in files:
+        name, parts = path.name, path.relative_to(docs).parts
+        if name != "README.md":
+            if parts[0] == "decisions":
+                if not ADR_RE.match(name):
+                    errors.append(f"{rel(path, root)}: ADR names are NNNN-lowercase-kebab.md")
+            elif not KEBAB_RE.match(name):
+                errors.append(f"{rel(path, root)}: file names are lowercase kebab-case")
+        if path == docs / "README.md":
+            continue
+        head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:10])
+        if not STATUS_RE.search(head):
+            errors.append(f"{rel(path, root)}: missing a status line (状态：/最后更新：/日期：) near the top")
+
+    active = [p for p in (docs / "plans").glob("*.md")] if (docs / "plans").is_dir() else []
+    active += [p for p in (docs / "plans").glob("*/README.md")] if (docs / "plans").is_dir() else []
+    done = [p for p in active if re.search(r"状态[:：]\s*已完成", p.read_text(encoding="utf-8"))]
+    for p in done:
+        errors.append(f"{rel(p, root)}: completed plans move to docs/archive/")
+    if len(active) - len(done) > MAX_ACTIVE_PLANS:
+        warnings.append(f"{len(active) - len(done)} active plans (target ≤ {MAX_ACTIVE_PLANS})")
+    return files
+
+
+def check_index(root: Path, files: list[Path]) -> None:
+    index = root / "docs" / "README.md"
+    if not index.is_file():
+        return
+    targets = set()
+    for _, line in prose_lines(index.read_text(encoding="utf-8")):
+        for link in LINK_RE.findall(line):
+            if "://" in link or link.startswith("#"):
+                continue
+            targets.add((index.parent / link.split("#")[0]).resolve())
+    for path in files:
+        if path == index:
+            continue
+        if path.name == "README.md" and path.parent.parent.name == "plans":
+            pass
+        elif path.parent.name == "plans" and path.parent.parent.name == "plans":
+            continue
+        if path.resolve() not in targets and path.parent.resolve() not in targets:
+            # Files inside a plan directory are covered by a link to the directory or its README.
+            if path.parent.parent.name == "plans" and (path.parent / "README.md").resolve() in targets:
+                continue
+            errors.append(f"docs/README.md does not link {rel(path, root)}")
+
+
+def check_links(root: Path) -> None:
+    sources = [root / n for n in ("README.md", "README.zh-CN.md", "AGENTS.md", "CHANGELOG.md") if (root / n).is_file()]
+    if (root / "docs").is_dir():
+        sources += [p for p in (root / "docs").rglob("*.md") if "archive" not in p.parts]
+    sources += [p for p in root.rglob("AGENTS.md") if p != root / "AGENTS.md" and not {"node_modules", "target", ".git"} & set(p.parts)]
+    for src in sources:
+        for no, line in prose_lines(src.read_text(encoding="utf-8")):
+            for link in LINK_RE.findall(line):
+                if "://" in link or link.startswith(("#", "mailto:")):
+                    continue
+                target = (src.parent / link.split("#")[0]).resolve()
+                if not target.exists():
+                    errors.append(f"{rel(src, root)}:{no}: broken link {link}")
+
+
+def main() -> int:
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+    check_root(root)
+    files = check_docs(root)
+    check_index(root, files)
+    check_links(root)
+    for w in warnings:
+        print(f"warning: {w}")
+    for e in errors:
+        print(f"error: {e}")
+    print(f"check-docs: {len(errors)} error(s), {len(warnings)} warning(s) in {root.name}")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
