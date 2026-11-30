@@ -1,5 +1,8 @@
 .DEFAULT_GOAL := help
 
+# Windows runners expose Python as `python`; CI overrides this there.
+PYTHON ?= python3
+
 .PHONY: help setup dev app check test build clean
 
 help: ## List local commands
@@ -19,7 +22,8 @@ app: export RUST_BACKTRACE ?= 1
 app: node_modules/.troy-deps ## Start the native Troy Dev app with live feeds and hot reload
 	npm run tauri -- dev --config src-tauri/tauri.dev.conf.json
 
-check: node_modules/.troy-deps ## Run versions, formatting, lint, tests, build, Rust tests and Clippy
+check: node_modules/.troy-deps ## Run versions, formatting, lint, tests, build, Rust tests, Clippy and docs checks
+	$(PYTHON) scripts/check-docs
 	npm run version:check
 	npm run format:check
 	npm run lint

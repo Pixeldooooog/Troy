@@ -13,20 +13,21 @@ jobs:
       matrix:
         os: [macos-15, windows-latest]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHON: ${{ startsWith(matrix.os, 'windows') && 'python' || 'python3' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm run version:check
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run build
-      - run: cargo fmt --all --check
-      - run: cargo test --workspace --locked
-      - run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: Ensure GNU Make
+        run: command -v make || choco install make --no-progress -y
+      - run: make setup
+      # Docs, versions, formatting, lint, tests, frontend build, Rust tests and Clippy.
+      - run: make check
       - run: cargo build -p troy-desktop --features custom-protocol --locked
 
   pr-title:

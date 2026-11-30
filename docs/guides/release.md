@@ -1,14 +1,15 @@
 # 如何发布 Troy
 
-最后更新：2026-11-29
+状态：生效　　最后更新：2026-11-29
 
 适用于：发布新版本的维护者。前置条件：仓库写权限；已完成下面的一次性设置。
 
 ## 持续集成
 
-代码提交至 main 或发起 PR 时，[CI](../../.github/workflows/ci.yml) 在 macOS 和 Windows 上检查版本号一致性，
-运行 ESLint、Prettier、Vitest、前端构建、rustfmt、Rust 测试与 Clippy，并编译桌面宿主。PR 标题按
-gitmoji 规范检查。Dependabot 每周提交分组的依赖升级。
+代码提交至 main 或发起 PR 时，[CI](../../.github/workflows/ci.yml) 在 macOS 和 Windows 上运行与本地相同的 `make setup`、
+`make check`（文档检查、版本号一致性、Prettier、ESLint、Vitest、前端构建、rustfmt、Rust 测试与 Clippy），再编译桌面宿主。
+Windows runner 缺少 GNU Make 时由 Chocolatey 补装，文档检查使用 `python`（Makefile 变量 `PYTHON`）。PR 标题按
+gitmoji 规范检查。Dependabot 每月检查 npm、Cargo 依赖与 GitHub Actions。
 
 ## 一次性设置：自动更新签名
 

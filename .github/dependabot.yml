@@ -1,11 +1,10 @@
-# Weekly dependency updates, grouped so minor/patch bumps arrive as one PR per ecosystem.
+# Monthly dependency updates, grouped so minor/patch bumps arrive as one PR per ecosystem.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Asia/Shanghai
     open-pull-requests-limit: 5
     groups:
@@ -16,8 +15,7 @@ updates:
   - package-ecosystem: cargo
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
       timezone: Asia/Shanghai
     open-pull-requests-limit: 5
     groups:
