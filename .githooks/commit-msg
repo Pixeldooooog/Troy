@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Pixeldooooog commit-msg hook: enforce `<gitmoji> [scope: ]<Summary>`.
+# Spec: standards/06-git.md. Install with `git config core.hooksPath .githooks`.
+# Usage as a checker: commit-msg <file>  or  echo "title" | commit-msg -
+set -euo pipefail
+
+file="${1:--}"
+if [[ "$file" == "-" ]]; then title="$(head -n1)"; else title="$(head -n1 "$file")"; fi
+
+# Git-generated messages pass through.
+case "$title" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+# Official gitmoji list (https://gitmoji.dev), variation selectors removed.
+gitmojis="🎨 ⚡ 🔥 🐛 🚑 ✨ 📝 🚀 💄 🎉 ✅ 🔒 🔐 🔖 🚨 🚧 💚 ⬇ ⬆ 📌 👷 📈 ♻ ➕ ➖ 🔧 🔨 🌐 ✏ 💩 ⏪ 🔀 📦 👽 🚚 📄 💥 🍱 ♿ 💡 🍻 💬 🗃 🔊 🔇 👥 🚸 🏗 📱 🤡 🥚 🙈 📸 ⚗ 🔍 🏷 🌱 🚩 🥅 💫 🗑 🛂 🩹 🧐 ⚰ 🧪 👔 🩺 🧱 🧑‍💻 💸 🧵 🦺 ✈ 🦖"
+
+fail() {
+  printf 'commit-msg: %s\n  got:      %s\n  expected: <gitmoji> [scope: ]<Summary>   e.g. "✨ kernel: Add run state machine"\n  see:      standards/06-git.md\n' "$1" "$title" >&2
+  exit 1
+}
+
+[[ "$title" == :*:* ]] && fail "use the Unicode emoji, not a :shortcode:"
+
+emoji="${title%% *}"
+summary="${title#* }"
+[[ "$emoji" == "$title" ]] && fail "missing space after emoji"
+
+fe0f="$(printf '\357\270\217')"
+bare="${emoji//$fe0f/}"
+found=0
+for g in $gitmojis; do [[ "$bare" == "$g" ]] && { found=1; break; }; done
+[[ $found -eq 1 ]] || fail "first token is not an official gitmoji"
+
+# Optional lowercase scope.
+if [[ "$summary" =~ ^([a-z0-9][a-z0-9-]*):\ (.*)$ ]]; then summary="${BASH_REMATCH[2]}"; fi
+
+[[ -n "$summary" ]] || fail "empty summary"
+[[ "$summary" =~ ^[A-Z0-9] ]] || fail "summary must start with a capital letter (imperative English)"
+[[ "$summary" == *. ]] && fail "summary must not end with a period"
+(( ${#title} <= 80 )) || fail "title too long (keep summary within 72 characters)"
+exit 0

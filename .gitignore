@@ -18,3 +18,11 @@ node_modules/
 
 # Source folders that common global ignore files exclude
 !src/lib/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal AI tool settings
+.claude/settings.local.json
