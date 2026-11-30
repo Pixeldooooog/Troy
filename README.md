@@ -19,9 +19,8 @@
   <a href="#features">Features</a> ·
   <a href="#markets">Markets</a> ·
   <a href="#usage">Usage</a> ·
-  <a href="#development">Development</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#faq">FAQ</a>
+  <a href="#faq">FAQ</a> ·
+  <a href="#development">Development</a>
 </p>
 
 ---
@@ -30,7 +29,7 @@ Named for the troy ounce, Troy follows five bank gold accounts, Shanghai Gold Ex
 
 <a id="install"></a>
 
-## 📦 Install
+## Install
 
 Download the latest build from [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases/latest).
 
@@ -66,7 +65,7 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 
 <a id="markets"></a>
 
-## 🏦 Markets
+## Markets
 
 | Market                            | Unit   | Quote                                       | Poll |
 | :-------------------------------- | :----- | :------------------------------------------ | ---: |
@@ -85,7 +84,7 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 
 <a id="usage"></a>
 
-## 🚀 Usage
+## Usage
 
 1. Click the drawer beside **Overview** to manage your accounts, or open **Settings → Holdings**. Grams and cost are optional and enable P&L.
 2. The **Overview** shows your holdings, relative performance, benchmarks and the price ranking. Click any card or ticker item for details.
@@ -101,65 +100,9 @@ Use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows.
 
 On macOS, closing the window, pressing <kbd>⌘</kbd> <kbd>Q</kbd> or quitting from the Dock hides the window and Dock icon while sampling continues. Choose **打开 Troy** in the menu bar to bring it back and **退出 Troy** to quit.
 
-<a id="development"></a>
-
-## Local development
-
-Run these from the repository root. The first run installs the locked frontend dependencies, and the first `make app` also compiles Rust.
-
-```sh
-make dev   # work on the UI in a browser
-make app   # start the native Troy Dev app
-```
-
-| Command      | Purpose                                                                                                                 |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `make dev`   | Open the dashboard in a browser with simulated quotes. Layout, themes and interactions need only Node.js, npm and Make. |
-| `make app`   | Start Troy Dev with live feeds, frontend hot reload, Rust recompilation and native logs in the terminal.                |
-| `make check` | Check version consistency and formatting, run ESLint, Vitest, the frontend build, Rust tests and Clippy.                |
-| `make help`  | List local commands.                                                                                                    |
-
-Use Node.js 22 LTS (22.13 or later in the 22 series) and npm. The desktop app also needs stable Rust. Install Xcode Command Line Tools on macOS, or MSVC C++ Build Tools, the Windows SDK and WebView2 on Windows. On Windows, use Git Bash with GNU Make or start native debugging directly from PowerShell.
-
-```sh
-npm ci
-npm run tauri -- dev --config src-tauri/tauri.dev.conf.json
-```
-
-**Debugging.** Troy Dev has its own app identifier and data directory and can run alongside your installed Troy. The native development server uses `127.0.0.1:1430`, and browser mock mode uses `127.0.0.1:1431`. Right-click the development window and choose **Inspect Element** to open the inspector. Press `Ctrl+C` in the terminal to stop the session.
-
-**Local data.** Each app stores its database at `v2/quotes.sqlite3` under its application data directory. The production app adopts the 2.0.x database on first launch and imports v1 data on macOS. The development app uses its own SQLite settings and holdings. Use `TROY_DATA_DIR` for a disposable database directory. To run just the offline quote, conversion, alert and migration tests, use `cargo test --locked -p troy-core`.
-
-<a id="architecture"></a>
-
-## 🧭 Architecture
-
-```text
-.
-├── Makefile                Local development, browser mock and checks
-├── src/                    React + TypeScript window
-│   ├── App.tsx               routing and shortcuts
-│   ├── pages/                Overview · MarketDetail · Settings
-│   ├── components/           Sidebar, Ticker, SwipePager, charts/ (candles, comparison, sparkline)
-│   ├── hooks/                snapshot subscription, overview data, updates
-│   ├── lib/                  typed IPC (api.ts), types, markets, portfolio math, formatting
-│   ├── i18n/                 zh / en strings
-│   ├── store/                local preferences (language, theme, holdings)
-│   ├── styles/               design tokens and per-area styles
-│   └── mocks/                Tauri stand-ins for browser mode
-├── src-tauri/              Tauri 2 host: commands, localized tray, data migration, autostart, updater
-├── crates/troy-core/       Rust core, runs without the desktop shell
-│   └── src/                  feeds · market · monitor · storage
-├── scripts/                version.mjs (set / check the version everywhere)
-├── docs/                   architecture notes
-└── .github/workflows/      CI and releases
-```
-
-Sampling, storage and alerts all run in one Rust process, so hiding, reopening or reloading the window never interrupts them. See the [architecture notes](docs/architecture/desktop-v2.zh-CN.md) (Chinese) for the design.
-
 <a id="faq"></a>
 
-## ❓ FAQ
+## FAQ
 
 <details>
 <summary><b>How is the day change calculated?</b></summary>
@@ -203,14 +146,22 @@ From 2.1 the app identifier is `com.pixeldooooog.troy` (it was `local.goldmonito
 
 </details>
 
-## 🚢 Releases
+<a id="development"></a>
 
-On every push to main and every pull request, [CI](.github/workflows/ci.yml) checks version consistency, runs ESLint, Prettier, Vitest, the frontend build, rustfmt, Rust tests and Clippy on macOS and Windows, then compiles the desktop host. Dependabot opens grouped dependency updates weekly.
+## Development
 
-**One-time setup for auto-update:** add the updater private key as the `TAURI_SIGNING_PRIVATE_KEY` repository secret (and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` if it has one). The matching public key is in `src-tauri/tauri.conf.json`. This is Tauri's own signature for update bundles and is independent of Apple or Windows code signing. Keep a backup of the private key: without it, installed apps cannot verify future updates.
+```sh
+make setup   # install locked dependencies and enable git hooks
+make dev     # work on the UI in a browser with simulated quotes
+make app     # start the native Troy Dev app with live feeds
+make check   # versions, formatting, ESLint, Vitest, build, Rust tests and Clippy
+```
 
-To release, run `npm run version:set -- 2.1.2` and merge to main, then run the [Release](https://github.com/Pixeldooooog/Troy/actions/workflows/release.yml) workflow on **main** with the matching tag (for example `v2.1.2`), or push the tag. The pipeline rebuilds and tests on both platforms, builds the universal DMG and the Windows x64 installer, smoke-tests mounting, installation and launch, then publishes the release with SHA-256 checksums and the `latest.json` manifest containing the update bundle signatures, and verifies the public downloads.
+- [Development guide](docs/guides/development.md) (Chinese): toolchain, debugging, local data
+- [Architecture](docs/architecture.md) (Chinese): how sampling, storage and alerts run in one Rust process
+- [Release guide](docs/guides/release.md) (Chinese): CI, update signing and the release pipeline
+- [AGENTS.md](AGENTS.md): conventions for contributors and AI coding agents
 
-## 📄 License
+## License
 
 [MIT](LICENSE) © Pixeldooooog

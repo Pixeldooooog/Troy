@@ -19,9 +19,8 @@
   <a href="#features">看盘</a> ·
   <a href="#markets">数据源</a> ·
   <a href="#usage">使用</a> ·
-  <a href="#development">本地开发</a> ·
-  <a href="#architecture">架构</a> ·
-  <a href="#faq">FAQ</a>
+  <a href="#faq">FAQ</a> ·
+  <a href="#development">开发</a>
 </p>
 
 ---
@@ -30,7 +29,7 @@ Troy 以金衡盎司命名。把常看的银行买入价固定到 Mac 菜单栏�
 
 <a id="install"></a>
 
-## 📦 安装
+## 安装
 
 从 [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases/latest) 下载最新版本。
 
@@ -66,7 +65,7 @@ Troy 以金衡盎司命名。把常看的银行买入价固定到 Mac 菜单栏�
 
 <a id="markets"></a>
 
-## 🏦 数据源
+## 数据源
 
 | 品种                   | 单位      | 报价                     | 轮询 |
 | :--------------------- | :-------- | :----------------------- | ---: |
@@ -85,7 +84,7 @@ Troy 以金衡盎司命名。把常看的银行买入价固定到 Mac 菜单栏�
 
 <a id="usage"></a>
 
-## 🚀 使用
+## 使用
 
 1. 点 **总览** 标题旁的抽屉图标管理积存金，也可打开 **设置 → 持仓**。克数和成本价可以不填，填了就能看到盈亏。
 2. 在 **总览** 查看持仓、走势对比、市场基准和买入价排行。点击任意卡片或行情可进入该品种的详情页。
@@ -101,65 +100,9 @@ Windows 上用 <kbd>Ctrl</kbd> 代替 <kbd>⌘</kbd>。
 
 在 macOS 上，关闭窗口、按 <kbd>⌘</kbd> <kbd>Q</kbd> 或在 Dock 里选择退出，都只会隐藏窗口和 Dock 图标，采集继续进行。从菜单栏选择 **打开 Troy** 可以恢复窗口，选择 **退出 Troy** 才会结束进程。
 
-<a id="development"></a>
-
-## 本地启动与调试
-
-在仓库根目录运行以下命令。首次启动会根据锁文件安装前端依赖，`make app` 首次还会编译 Rust。
-
-```sh
-make dev   # 浏览器里调界面
-make app   # 启动桌面版 Troy Dev
-```
-
-| 命令         | 用途                                                                                     |
-| ------------ | ---------------------------------------------------------------------------------------- |
-| `make dev`   | 在浏览器打开模拟行情界面，适合调整布局、深浅色与交互。只需要 Node.js、npm 和 Make。      |
-| `make app`   | 启动使用真实数据源的 Troy Dev。前端支持热更新，Rust 改动会重新编译，原生日志在终端输出。 |
-| `make check` | 检查版本一致性和格式，运行 ESLint、Vitest、前端构建、Rust 测试和 Clippy。                |
-| `make help`  | 查看本地命令。                                                                           |
-
-使用 Node.js 22 LTS（22.13 或更高小版本）与 npm。桌面模式还需要稳定版 Rust。macOS 安装 Xcode Command Line Tools，Windows 安装 MSVC C++ Build Tools、Windows SDK 和 WebView2。Windows 可在装有 GNU Make 的 Git Bash 中运行上表命令，也可在 PowerShell 直接启动桌面调试。
-
-```sh
-npm ci
-npm run tauri -- dev --config src-tauri/tauri.dev.conf.json
-```
-
-**调试环境。** Troy Dev 使用独立的应用标识和数据目录，可与日常使用的 Troy 同时运行。桌面开发服务使用 `127.0.0.1:1430`，浏览器模拟服务使用 `127.0.0.1:1431`。在开发窗口右键选择「检查元素」可以查看界面，终端按 `Ctrl+C` 停止调试。
-
-**本地数据。** 数据库位于各自应用数据目录的 `v2/quotes.sqlite3`。正式版首次启动会接续 2.0.x 数据库，macOS 也会导入 1.x 数据。开发版的设置与持仓保存在独立的 SQLite 数据库中。设置 `TROY_DATA_DIR` 可以指定临时数据库目录。单独验证报价、汇率换算、提醒与迁移，可运行 `cargo test --locked -p troy-core`。
-
-<a id="architecture"></a>
-
-## 🧭 架构
-
-```text
-.
-├── Makefile                本地启动、模拟行情和检查
-├── src/                    React + TypeScript 主窗口
-│   ├── App.tsx               页面切换与快捷键
-│   ├── pages/                总览 · 品种详情 · 设置
-│   ├── components/           侧栏、行情滚动条、横滑翻页、charts/（K 线、对比图、迷你图）
-│   ├── hooks/                行情快照订阅、总览数据、更新检查
-│   ├── lib/                  IPC 封装 (api.ts)、类型、品种、持仓计算、格式化
-│   ├── i18n/                 zh / en 文案
-│   ├── store/                本地偏好（语言、主题、持仓）
-│   ├── styles/               设计令牌与分模块样式
-│   └── mocks/                浏览器模式下的 Tauri 模拟
-├── src-tauri/              Tauri 2 宿主：命令、多语言托盘、数据迁移、开机自启、自动更新
-├── crates/troy-core/       Rust 核心，可脱离桌面独立运行
-│   └── src/                  feeds · market · monitor · storage
-├── scripts/                version.mjs（统一设置 / 检查版本号）
-├── docs/                   架构文档
-└── .github/workflows/      CI 与发布
-```
-
-采集、存储和提醒都由同一个 Rust 进程负责。窗口隐藏、重新打开或刷新，都不会打断行情任务。设计取舍见 [桌面架构](docs/architecture/desktop-v2.zh-CN.md)。
-
 <a id="faq"></a>
 
-## ❓ FAQ
+## FAQ
 
 <details>
 <summary><b>「日涨跌」是怎么算的？</b></summary>
@@ -196,15 +139,21 @@ npm run tauri -- dev --config src-tauri/tauri.dev.conf.json
 
 </details>
 
-## 🚢 构建与发布
+<a id="development"></a>
 
-代码提交至 main 或发起 PR 时，[CI](.github/workflows/ci.yml) 在 macOS 和 Windows 上检查版本号一致性，运行 ESLint、Prettier、Vitest、前端构建、rustfmt、Rust 测试与 Clippy，并编译桌面宿主。Dependabot 每周提交分组的依赖升级。
+## 开发
 
-**自动更新的一次性设置**：把更新签名私钥添加为仓库 Secret `TAURI_SIGNING_PRIVATE_KEY`（有密码再加 `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`），对应公钥已写在 `src-tauri/tauri.conf.json`。这是 Tauri 对更新包的签名，与 Apple / Windows 代码签名无关。请备份私钥：丢失后，已安装的应用将无法校验之后的更新。
+```sh
+make setup   # 安装锁定的依赖并启用提交钩子
+make dev     # 浏览器里用模拟行情调界面
+make app     # 启动使用真实数据源的桌面版 Troy Dev
+make check   # 版本号、格式、ESLint、Vitest、构建、Rust 测试与 Clippy
+```
 
-发布前运行 `npm run version:set -- 2.1.2` 并合并到 main，然后在 [Release](https://github.com/Pixeldooooog/Troy/actions/workflows/release.yml) 选择 **Run workflow**，分支选 **main**，填写对应标签（例如 `v2.1.2`）。也可以直接推送版本标签触发发布。
-
-流水线在两个平台重新运行测试，构建 macOS 通用 DMG 和 Windows x64 安装包，验证架构、DMG 挂载及「应用程序」拖放入口、Windows 静默安装及两个平台的应用启动。两端成功后生成 SHA-256 清单和含更新包签名的 `latest.json` 清单，发布 GitHub Release，并回读公开附件校验。手动运行旧标签会从该标签的提交重新构建并校验已有下载；新标签在打包成功后创建。重试同一标签会保留已公开的附件。Mac 包采用 ad hoc 签名，Windows 安装包未经代码签名。
+- [开发指南](docs/guides/development.md)：环境要求、调试、本地数据
+- [架构总览](docs/architecture.md)：采集、存储与提醒如何在同一个 Rust 进程中运行
+- [发布指南](docs/guides/release.md)：CI、更新签名与发布流水线
+- [AGENTS.md](AGENTS.md)：贡献者与 AI 编码智能体的开发约定
 
 ## 许可证
 

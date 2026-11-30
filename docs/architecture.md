@@ -1,6 +1,8 @@
-# Troy 2 桌面架构
+# 架构总览
 
-状态：已随 v2.0 发布，Swift v1 代码已从主分支移除（可在 v1.x 标签找回）。[README](../../README.zh-CN.md#development) 说明如何构建和运行。本文最初作为提案撰写，目标是在同一仓库维护一个本地桌面应用，为 macOS 和 Windows 分别构建安装包。现有 Swift v1.4 提供行为基线。第一阶段验收工程骨架、数据链路和桌面生命周期，界面视觉在两端跑通后定稿。
+状态：生效（随 v2.0 发布，当前 v2.1）　　最后更新：2026-11-29
+
+Troy 是在同一仓库维护的本地桌面应用，为 macOS 和 Windows 分别构建安装包。Swift v1 代码已从主分支移除，可在 `v1.*` 标签找回。开发与调试见 [开发指南](guides/development.md)，发布见 [发布指南](guides/release.md)。v2 的迁移计划与验收记录见 [archive/desktop-v2-migration.md](archive/desktop-v2-migration.md)。
 
 ## 用户在两端得到什么
 
@@ -18,21 +20,31 @@
 采用 Tauri 2。主窗口用 TypeScript 和 React，常驻采集及存储用 Rust。窗口隐藏、重开或刷新时，行情任务和阈值状态都由同一个桌面进程持有。两个平台共享一套核心和一个主窗口，各自只实现操作系统交互。初期用两个 Rust crate，一个可脱离桌面运行的核心，一个 Tauri 宿主。
 
 ```text
-Cargo.toml                       Rust workspace（crates/troy-core、src-tauri）
-package.json                     前端开发、检查与 Tauri CLI 入口
-src/                             React + TypeScript 主窗口（pages、components、hooks、lib、i18n）
-src-tauri/
-  Cargo.toml                     依赖 troy-core
-  tauri.conf.json                应用标识、窗口、平台打包设置
-  src/
-    main.rs                      注册查询与用户操作，管理菜单栏、托盘、通知和窗口生命周期
-crates/troy-core/src/
-  feeds.rs                       数据源请求、解码、来源与降级
-  market.rs                      品种、时效、单位换算与 OHLC
-  monitor.rs                     单品种采集调度、阈值与快照
-  storage.rs                     SQLite、配置及迁移事务
-crates/troy-core/tests/          行为测试、脱敏行情与旧库夹具
-.github/workflows/               双系统验证（ci.yml）与同版本发布（release.yml）
+.
+├── Makefile                本地启动、模拟行情和检查
+├── Cargo.toml              Rust workspace（crates/troy-core、src-tauri）
+├── package.json            前端开发、检查与 Tauri CLI 入口
+├── src/                    React + TypeScript 主窗口
+│   ├── App.tsx               页面切换与快捷键
+│   ├── pages/                总览 · 品种详情 · 设置
+│   ├── components/           侧栏、行情滚动条、横滑翻页、charts/（K 线、对比图、迷你图）
+│   ├── hooks/                行情快照订阅、总览数据、更新检查
+│   ├── lib/                  IPC 封装 (api.ts)、类型、品种、持仓计算、格式化
+│   ├── i18n/                 zh / en 文案
+│   ├── store/                本地偏好（语言、主题、持仓）
+│   ├── styles/               设计令牌与分模块样式
+│   └── mocks/                浏览器模式下的 Tauri 模拟
+├── src-tauri/              Tauri 2 宿主：命令、多语言托盘、数据迁移、开机自启、自动更新
+│   ├── tauri.conf.json       应用标识、窗口、平台打包设置
+│   └── src/main.rs           注册查询与用户操作，管理菜单栏、托盘、通知和窗口生命周期
+├── crates/troy-core/       Rust 核心，可脱离桌面独立运行
+│   ├── src/feeds.rs          数据源请求、解码、来源与降级
+│   ├── src/market.rs         品种、时效、单位换算与 OHLC
+│   ├── src/monitor.rs        单品种采集调度、阈值与快照
+│   ├── src/storage.rs        SQLite、配置及迁移事务
+│   └── tests/                行为测试、脱敏行情与旧库夹具
+├── scripts/version.mjs     统一设置 / 检查版本号
+└── .github/workflows/      双系统验证（ci.yml）与同版本发布（release.yml）
 ```
 
 两个 Rust crate 和前端分别使用固定依赖锁文件体系（Cargo workspace 共用一个 Cargo.lock，前端使用一个包管理器锁文件）。产品名称、狗狗图标、MIT 许可证和仓库地址沿用。
@@ -47,14 +59,3 @@ crates/troy-core/tests/          行为测试、脱敏行情与旧库夹具
 ## v1.3 用户如何升级
 
 Mac 保留现有应用标识。首次运行 v2 时，通过只读 SQLite 事务读取旧库的一致快照（含 WAL），写入独立的 v2 数据库。旧库中的 latest、samples、来源、可绘制标记和时间戳均需映射。Swift Codable 报价载荷里的日期与 SQL 表列使用不同纪元，分别解码并用同一条报价核对。导入 UserDefaults 中的 menuMarket、limit._、below._ 和已有图表偏好。导入在事务内记录版本；中断后可重试，完成后重启不得重复导入。保留原库供回退使用。Windows 首次启动创建空库。
-
-## 迁移次序与验收
-
-| 阶段               | 交付                                                               | 通过条件                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 · 双端骨架       | Rust workspace、Tauri 宿主、仅含报价与状态的最小窗口               | 两端从同一提交启动；使用固定报价切换四个品种；关窗后菜单栏或托盘继续更新，显式退出后停止                                                                                  |
-| 2 · 行情与数据迁移 | 接入真实行情、SQLite、阈值与换算                                   | 以固定输入对照 Swift v1.3 的 K 线、重复采样、延时、过期、断网与备用源行为；验证旧库迁移、失败重试、阈值回升再触发和重启去重。在线冒烟另做，避免第三方服务波动阻断单元测试 |
-| 3 · 安装与发布     | macOS 和 Windows 原生 runner 分别构建；同一候选版本产出 DMG 和 EXE | 两端完成安装、启动、驻留与退出验收，Windows 验证 WebView2 安装路径；Mac 验证菜单栏与通知权限。两个安装包和校验文件齐备后才发布同一 GitHub Release                         |
-| 4 · UI 定稿        | 用两个可安装版本评审主窗口、菜单、托盘与图表                       | 确认信息层级、字号、线宽、主题与系统交互，再切换正式发布入口                                                                                                              |
-
-v1.3 的发布流水线继续服务维护版本。v2 验证工作流仅检查构建与测试。后续发布前再确定标签规则，避免与 v1 工作流冲突。公测安装说明需如实标注 macOS 签名与公证、Windows 签名状态。完成两端安装验收后再发布 v2 正式版。
