@@ -14,7 +14,7 @@
 
 - 宿主新增 `src-tauri/src/panel.rs`：首次左键时创建标签为 `panel` 的无边框、透明、置顶、不进任务栏的窗口（340×548 逻辑像素），用初始化脚本标记 `window.__TROY_VIEW__ = "panel"`；
   之后只显示 / 隐藏。位置由纯函数按图标矩形与显示器工作区计算：图标在屏幕上半部时放在下方，否则放在上方，水平居中并夹在工作区内。
-- 失去焦点即隐藏；隐藏后 300 毫秒内的托盘点击不再打开，避免“点图标收起又立刻弹出”。
+- 失去焦点、点进主窗口或（macOS）在其他应用中点击即隐藏：macOS 14 起激活是协作式的，面板未必能成为关键窗口，只靠失焦会时灵时不灵，因此另装全局鼠标监听（不需要辅助功能权限）；隐藏后 300 毫秒内的托盘点击不再打开，避免“点图标收起又立刻弹出”。
 - 新命令：`open_main(market)`（隐藏面板、显示主窗口并发送 `navigate` 事件）、`hide_panel`、`quit_app`。`market-changed` 改为发给所有窗口。
 - 前端：`main.tsx` 按标记渲染 `TrayPanel`；浏览器模式用 `?panel` 预览，mock 补上新命令。样式在 `styles/panel.css`，复用主题令牌与纹理。
 - 门禁（AGENTS.md“先问”项）：`capabilities/main.json` 把事件监听权限扩展到 `panel` 窗口；`tauri` 启用 `macos-private-api` 特性并设置 `app.macOSPrivateApi`

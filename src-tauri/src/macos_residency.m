@@ -24,3 +24,19 @@ bool install_troy_quit_handler(void) {
     return class_addMethod([delegate class], @selector(applicationShouldTerminate:),
                            (IMP)handleQuit, "Q@:@");
 }
+
+// Menu bar panel: macOS may not make the panel key when Troy is in the
+// background (cooperative activation), so losing focus is not a reliable signal.
+// Watch mouse clicks in other apps instead, as menu bar apps do. Global mouse
+// monitors need no Accessibility permission.
+static id outsideClickMonitor;
+
+void install_troy_outside_click_monitor(void (*callback)(void)) {
+    if (outsideClickMonitor) return;
+    NSEventMask mask = NSEventMaskLeftMouseDown | NSEventMaskRightMouseDown | NSEventMaskOtherMouseDown;
+    outsideClickMonitor = [NSEvent addGlobalMonitorForEventsMatchingMask:mask
+                                                                  handler:^(NSEvent *event) {
+        (void)event;
+        callback();
+    }];
+}

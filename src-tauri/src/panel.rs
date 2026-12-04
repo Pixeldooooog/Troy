@@ -2,6 +2,8 @@
 //! bottom taskbar), opened by a left click and hidden when it loses focus.
 //! The native menu stays on right click. The window is created on first use and
 //! then only shown and hidden.
+#[cfg(target_os = "macos")]
+use std::sync::OnceLock;
 use std::{
     sync::Mutex,
     time::{Duration, Instant},
@@ -117,6 +119,34 @@ fn place(w: &WebviewWindow, icon: Rect) {
         scale,
     );
     let _ = w.set_position(PhysicalPosition::new(x.round() as i32, y.round() as i32));
+}
+
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn install_troy_outside_click_monitor(callback: extern "C" fn());
+}
+
+#[cfg(target_os = "macos")]
+static APP: OnceLock<AppHandle> = OnceLock::new();
+
+#[cfg(target_os = "macos")]
+extern "C" fn clicked_elsewhere() {
+    if let Some(app) = APP.get() {
+        hide(app);
+    }
+}
+
+/// Hides the panel when the user clicks in another app (macOS). Focus loss
+/// alone misses the cases where macOS never made the panel key.
+pub fn watch_outside_clicks(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = APP.set(app.clone());
+        // AppKit monitors are installed from the main thread; setup runs there.
+        unsafe { install_troy_outside_click_monitor(clicked_elsewhere) };
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
 }
 
 pub fn hide(app: &AppHandle) {

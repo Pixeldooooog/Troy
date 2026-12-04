@@ -89,6 +89,10 @@ fn main() {
                 }
                 return;
             }
+            // Clicking into the main window also dismisses the panel.
+            if let tauri::WindowEvent::Focused(true) = event {
+                panel::hide(w.app_handle());
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = w.hide();
@@ -106,6 +110,7 @@ fn main() {
             }
             let core = Monitor::new(open_store(app)?)?;
             app.manage(panel::LastHidden::default());
+            panel::watch_outside_clicks(app.handle());
             tray::install(app, core.clone())?;
             app.manage(core.clone());
 
