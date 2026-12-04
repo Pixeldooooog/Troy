@@ -9,9 +9,12 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-04
+
 ### Added
 
 - Bank gold calculator for break-even prices, partial redemptions, fees and estimated profit.
+- Time-axis zoom on the market detail chart: scroll or pinch to zoom around the cursor, drag to pan, double-click or the span chip to reset. The price axis fits the visible bars, the range stats follow the zoomed span, and an alert outside the visible prices is pinned to the chart edge with an arrow instead of stretching the axis.
 
 ### Changed
 
@@ -24,3 +27,7 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 - The scrolling ticker only appears while the sidebar is collapsed.
 - The detail chart fills the window height and draws at its real size, so axis labels no longer grow with wide windows.
 - One page layout across the app: the same content width, page header and spacing on every page. On wide windows the overview puts the price ranking beside the trend and shows benchmarks as a strip of tiles, so it fits on one screen; the trend plot shortens on shorter windows. On wide windows the calculator keeps its results beside the inputs.
+- Overview polish: the holdings summary is a card of three figures above the trend and still fits one screen on wide windows; each holding card shows its own P&L in the card header; benchmark tiles line up their prices and changes; on medium windows the price ranking is a strip of bank tiles right below the holdings.
+- Menu bar: a monochrome gold-bar icon that follows light, dark and tinted menu bars; the title adds today's change with an arrow (工行 938.42 ▲0.21%); each market row in the menu shows a red or green direction mark, following your rise/fall colours, and a gold check for the pinned market.
+- Price alert notifications name the market in the title and say how far below the target the price went, with its unit.
+- The detail page header puts the name and price on one row and the source timing beside the menu-bar and alert buttons, so nothing is cut off on narrower windows.

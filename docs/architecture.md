@@ -1,6 +1,6 @@
 # 架构总览
 
-状态：生效（随 v2.0 发布，当前 v2.1）　　最后更新：2026-12-03
+状态：生效（随 v2.0 发布，当前 v2.2）　　最后更新：2026-12-04
 
 Troy 是在同一仓库维护的本地桌面应用，为 macOS 和 Windows 分别构建安装包。Swift v1 代码已从主分支移除，可在 `v1.*` 标签找回。开发与调试见 [开发指南](guides/development.md)，发布见 [发布指南](guides/release.md)。v2 的迁移计划与验收记录见 [archive/desktop-v2-migration.md](archive/desktop-v2-migration.md)。
 
