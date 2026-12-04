@@ -16,10 +16,18 @@ const files = {
 function json(...paths) {
   return {
     read: (text) => paths.map((p) => p.reduce((o, k) => o?.[k], JSON.parse(text))),
+    // Edit the text in place instead of re-serialising, so Prettier's layout
+    // (short arrays on one line) survives. The declared versions are the first
+    // "version" keys in each file; the result is parsed back to make sure.
     write: (text, v) => {
-      const data = JSON.parse(text);
-      for (const p of paths) p.slice(0, -1).reduce((o, k) => o[k], data)[p.at(-1)] = v;
-      return JSON.stringify(data, null, 2) + "\n";
+      let left = paths.length;
+      const out = text.replace(/("version":\s*")[^"]*(")/g, (m, a, b) =>
+        left-- > 0 ? a + v + b : m,
+      );
+      const data = JSON.parse(out);
+      if (!paths.every((p) => p.reduce((o, k) => o?.[k], data) === v))
+        throw new Error("Could not set every version field; edit the file by hand.");
+      return out;
     },
   };
 }
