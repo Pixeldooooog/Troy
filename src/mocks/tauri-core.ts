@@ -66,9 +66,12 @@ const readings: Reading[] = [
 const limits: Record<string, number> = { icbc_acc_gold_buy: 936 };
 let pinned = "icbc_acc_gold_buy";
 let chart: Snapshot["chart"] = ["original", 60];
+// README screenshots: `?lang=en&theme=dark&demo` picks the language and theme
+// and fills in sample holdings.
+const params = new URLSearchParams(location.search);
 let settings: Settings = {
-  lang: "zh",
-  theme: "system",
+  lang: params.get("lang") === "en" ? "en" : "zh",
+  theme: (params.get("theme") as Settings["theme"] | null) ?? "system",
   upDown: "red",
   collapsed: false,
   ticker: true,
@@ -76,7 +79,12 @@ let settings: Settings = {
   autoUpdates: true,
   tracking: null,
   held: ["icbc_acc_gold_buy", "ccb_gold_accumulation"],
-  holdings: {},
+  holdings: params.has("demo")
+    ? {
+        icbc_acc_gold_buy: { grams: 12.5, cost: 905 },
+        ccb_gold_accumulation: { grams: 8, cost: 921.4 },
+      }
+    : {},
 };
 let autostart = false;
 
