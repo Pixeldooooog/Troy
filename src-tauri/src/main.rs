@@ -6,6 +6,7 @@ mod panel;
 mod text;
 mod tray;
 mod updates;
+mod windows;
 
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager};
@@ -24,13 +25,7 @@ extern "C" {
 }
 
 pub fn show(app: &AppHandle) {
-    #[cfg(target_os = "macos")]
-    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
+    windows::open_main(app, None);
 }
 
 fn open_store(app: &tauri::App) -> Result<Store, Box<dyn std::error::Error>> {
@@ -109,11 +104,6 @@ fn main() {
             if !unsafe { install_troy_quit_handler() } {
                 return Err("无法配置 macOS 菜单栏驻留".into());
             }
-            if let (Some(window), Some(name)) =
-                (app.get_webview_window("main"), &app.config().product_name)
-            {
-                window.set_title(name)?;
-            }
             let core = Monitor::new(open_store(app)?)?;
             app.manage(panel::LastHidden::default());
             tray::install(app, core.clone())?;
@@ -147,8 +137,21 @@ fn main() {
             if !hidden {
                 show(app.handle());
             }
+            windows::release_hidden(app.handle().clone());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("Troy 桌面宿主启动失败");
+        .build(tauri::generate_context!())
+        .expect("Troy 桌面宿主启动失败")
+        .run(|app, event| match event {
+            // Released windows must not end the app; explicit quits pass an exit code.
+            tauri::RunEvent::ExitRequested {
+                code: None, api, ..
+            } => api.prevent_exit(),
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen {
+                has_visible_windows: false,
+                ..
+            } => show(app),
+            _ => {}
+        });
 }

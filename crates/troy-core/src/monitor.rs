@@ -110,6 +110,42 @@ impl RetryDelay {
     }
 }
 
+/// Polls a feed less often while its quote stays the same — nights, weekends
+/// and holidays — without encoding each bank's trading hours. After a minute of
+/// identical quotes the interval doubles step by step up to 60 seconds, which
+/// keeps every market within its freshness window; the first change restores
+/// the normal interval.
+#[derive(Default)]
+struct QuietDelay(u32);
+
+impl QuietDelay {
+    const CEILING: u64 = 60;
+    const AFTER_SECS: u64 = 60;
+
+    fn next(&mut self, base: u64, changed: bool) -> u64 {
+        if changed || base >= Self::CEILING {
+            self.0 = 0;
+            return base;
+        }
+        self.0 = self.0.saturating_add(1);
+        let calm = (Self::AFTER_SECS / base.max(1)) as u32;
+        if self.0 <= calm {
+            return base;
+        }
+        (base << (self.0 - calm).min(6)).min(Self::CEILING)
+    }
+}
+
+/// Whether two quotes carry the same market data; the observation time is ignored.
+fn same_quote(a: &Quote, b: &Quote) -> bool {
+    a.price == b.price
+        && a.redemption == b.redemption
+        && a.published == b.published
+        && a.day == b.day
+        && a.high == b.high
+        && a.low == b.low
+}
+
 impl Monitor {
     pub fn new(store: Store) -> Result<Self> {
         let quotes = store.latest()?.into_iter().map(|q| (q.market, q)).collect();
@@ -137,10 +173,15 @@ impl Monitor {
             let feeds = feeds.clone();
             let notify = notify.clone();
             let mut retry = RetryDelay::default();
+            let mut quiet = QuietDelay::default();
             thread::spawn(move || loop {
                 let (base, success) = if let Some(m) = market {
                     let result = feeds.fetch(m);
                     let success = result.is_ok();
+                    let changed = match (&result, monitor.0.lock().unwrap().quotes.get(&m)) {
+                        (Ok(new), Some(old)) => !same_quote(new, old),
+                        _ => true,
+                    };
                     if let Some(alert) = monitor.receive(m, result) {
                         notify(alert);
                     }
@@ -148,6 +189,11 @@ impl Monitor {
                     let base = tracking
                         .filter(|t| t.bank == m)
                         .map_or(m.interval(), |t| t.seconds);
+                    let base = if success {
+                        quiet.next(base, changed)
+                    } else {
+                        base
+                    };
                     (base, success)
                 } else {
                     let result = feeds.minutes();
@@ -362,5 +408,24 @@ mod cadence_tests {
         assert_eq!(tracked.next(5, true).as_secs(), 5);
         assert_eq!(normal.next(60, false).as_secs(), 120);
         assert_eq!(normal.next(60, true).as_secs(), 60);
+    }
+
+    #[test]
+    fn unchanged_quotes_slow_polling_to_a_minute_and_a_change_restores_it() {
+        let mut bank = QuietDelay::default();
+        // A minute of identical 5-second quotes keeps the normal pace.
+        for _ in 0..12 {
+            assert_eq!(bank.next(5, false), 5);
+        }
+        for expected in [10, 20, 40, 60, 60, 60] {
+            assert_eq!(bank.next(5, false), expected);
+        }
+        assert_eq!(bank.next(5, true), 5);
+        assert_eq!(bank.next(5, false), 5);
+        // Feeds already at a minute or slower are left alone.
+        let mut fx = QuietDelay::default();
+        for _ in 0..20 {
+            assert_eq!(fx.next(60, false), 60);
+        }
     }
 }

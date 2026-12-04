@@ -19,6 +19,7 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 
 ### Changed
 
+- Lighter in the background: a feed whose quote has not changed for a minute (nights, weekends, holidays) is polled less often, up to once a minute, and returns to its normal pace on the first change. A login-item launch no longer loads the main window, and windows that stay hidden release their webview (main window after 5 minutes, menu bar panel after 2) and are rebuilt when opened.
 - Intraday charts use a 09:10–22:30 Beijing time window. The comparison chart starts with one series and keeps separate selections for each price axis.
 - New look: light warm-paper and dark Indigo hour gradients, quiet gold accents and light film grain. Texture sits in the sidebar (hatching) and in a halftone band at the top of the trend, detail chart and calculator result cards. Change badges are tinted instead of filled, chart legends are chips, and the detail page puts the chart and its stats on one card with a larger price.
 - The comparison chart labels its % axis as measured from the first sample in the window.

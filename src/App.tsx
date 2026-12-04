@@ -24,7 +24,11 @@ export function App() {
   const updates = useUpdate(settings?.autoUpdates ?? false);
   const [later, setLater] = useState<string | null>(null);
   const available = updates.result?.available;
-  const [page, go] = useState<Page>({ kind: "overview" });
+  // A window opened from the menu bar panel starts on the market it was asked for.
+  const [page, go] = useState<Page>(() => {
+    const id = (window as { __TROY_OPEN__?: string }).__TROY_OPEN__;
+    return id ? { kind: "market", id } : { kind: "overview" };
+  });
   const open = (id: string) => {
     go({ kind: "market", id });
     window.scrollTo({ top: 0 });

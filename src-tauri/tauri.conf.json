@@ -14,6 +14,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "Troy",
         "width": 1040,
         "height": 700,

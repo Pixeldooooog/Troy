@@ -7,8 +7,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{
-    AppHandle, Emitter, Manager, PhysicalPosition, Rect, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder,
+    AppHandle, Manager, PhysicalPosition, Rect, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
 use troy_core::market::Instrument;
 
@@ -138,8 +137,7 @@ pub fn hide_panel(app: AppHandle) {
 #[tauri::command]
 pub fn open_main(app: AppHandle, market: Option<Instrument>) {
     hide(&app);
-    crate::show(&app);
-    let _ = app.emit_to("main", "navigate", market.map(Instrument::id));
+    crate::windows::open_main(&app, market.map(Instrument::id));
 }
 
 #[tauri::command]
