@@ -267,5 +267,8 @@ export const en: Dict = {
     sge_au9999: "SGE",
     xauusd_live_proxy: "XAU",
   },
+  panelOpen: "Open Troy",
+  panelQuit: "Quit",
+  panelEmpty: "No quotes yet",
   units: { cny: "CNY/g", sgd: "SGD/g", usd: "USD/oz" },
 };

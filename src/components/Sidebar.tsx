@@ -1,8 +1,4 @@
-import ccbMark from "@/assets/banks/CCB.png";
-import cmbMark from "@/assets/banks/CMB.png";
-import cmbcMark from "@/assets/banks/CMBC.png";
-import czbMark from "@/assets/banks/CZBANK.png";
-import icbcMark from "@/assets/banks/ICBC.png";
+import { bankMarks } from "./bankMarks";
 import { sourceTiming, statusLabel } from "@/lib/quoteTiming";
 import logo from "@/assets/logo.png";
 import { useT } from "@/i18n";
@@ -14,15 +10,6 @@ import { Sparkline } from "./charts/Sparkline";
 import { en } from "@/i18n/en";
 import { useSettings } from "@/store/settings";
 import { icon } from "./Icons";
-
-// Bank marks from github.com/master-xia/china_banks_list (icons/).
-const bankMarks: Record<string, string> = {
-  CCB: ccbMark,
-  CMB: cmbMark,
-  CMBC: cmbcMark,
-  CZB: czbMark,
-  ICBC: icbcMark,
-};
 
 export type Page =
   | { kind: "overview" }

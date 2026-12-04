@@ -12,7 +12,7 @@ Windows 托盘，持仓、提醒与采样历史只保存在本机。类型：`ap
 ## 目录结构
 
 ```text
-src/                 React + TypeScript 主窗口（pages、components、hooks、lib、i18n、store、styles、mocks）
+src/                 React + TypeScript 主窗口与菜单栏面板（pages、panel、components、hooks、lib、i18n、store、styles、mocks）
 src-tauri/           Tauri 2 宿主：命令、托盘、通知、窗口生命周期、数据迁移、自动更新
 crates/troy-core/    Rust 核心：feeds（数据源）、market（品种与换算）、monitor（采集与阈值）、storage（SQLite）
 scripts/             version.mjs（统一版本号）、check-docs（文档检查）

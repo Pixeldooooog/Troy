@@ -36,6 +36,17 @@ export function App() {
   const markets = watchlistMarkets(list, settings?.held ?? []);
   const current = page.kind === "market" ? page.id : page.kind;
 
+  // The menu bar panel asks the window to show a market.
+  useEffect(() => {
+    const subscription = api.onNavigate((market) => {
+      if (market) {
+        go({ kind: "market", id: market });
+        window.scrollTo({ top: 0 });
+      }
+    });
+    return () => void subscription.then((unlisten) => unlisten()).catch(() => {});
+  }, []);
+
   // ⌘/Ctrl + \ toggles the sidebar, + , opens settings, + 1 returns to the overview.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

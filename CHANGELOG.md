@@ -14,6 +14,7 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 ### Added
 
 - Bank gold calculator for break-even prices, partial redemptions, fees and estimated profit.
+- Menu bar panel: left-click the menu bar (or tray) icon for a small Troy-styled panel with the pinned market's price and intraday sparkline, every market's price and change, one-click pinning, the last alert, and Open / Quit. It closes when you click elsewhere; right-click still opens the native menu.
 - Time-axis zoom on the market detail chart: scroll or pinch to zoom around the cursor, drag to pan, double-click or the span chip to reset. The price axis fits the visible bars, the range stats follow the zoomed span, and an alert outside the visible prices is pinned to the chart edge with an arrow instead of stretching the axis.
 
 ### Changed

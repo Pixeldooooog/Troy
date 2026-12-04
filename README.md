@@ -63,7 +63,7 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 | **Price alerts**    | Set a target per market. Drag its chart line or click its price tag, type a value and press Enter. A qualifying quote at or below the target triggers once and re-arms after a rise above it. Reopen the window from the Mac menu bar or Windows tray.                                                                       |
 | **Settings**        | Use the gear at the bottom left to change language, theme, market colors, launch at login and automatic update checks. When a new stable release is available, Troy offers its download page. In Settings you can also choose to install a matching signed update and restart.                                               |
 
-**New in 2.2.** Open Calculator in the sidebar to estimate the break-even sale price for all or part of a bank gold holding. Enter the purchase amount and verify the fees for your channel. Intraday charts span 09:10–22:30 Beijing time. The menu bar title shows today's change with an arrow, and the menu marks each market's direction in your rise/fall colors. Screenshots above are from 2.1.1.
+**New in 2.2.** Open Calculator in the sidebar to estimate the break-even sale price for all or part of a bank gold holding. Enter the purchase amount and verify the fees for your channel. Intraday charts span 09:10–22:30 Beijing time. Left-click the menu bar or tray icon for a panel with every quote, sparklines and one-click pinning; the title shows today's change with an arrow, and the right-click menu marks each market's direction in your rise/fall colors. Screenshots above are from 2.1.1.
 
 <a id="markets"></a>
 

@@ -2,6 +2,7 @@
 mod commands;
 mod glyph;
 mod migrate;
+mod panel;
 mod text;
 mod tray;
 mod updates;
@@ -77,8 +78,22 @@ fn main() {
             updates::check_update,
             updates::open_update_page,
             updates::install_update,
+            panel::open_main,
+            panel::hide_panel,
+            panel::quit_app,
         ])
         .on_window_event(|w, event| {
+            if w.label() == panel::LABEL {
+                match event {
+                    tauri::WindowEvent::Focused(false) => panel::hide(w.app_handle()),
+                    tauri::WindowEvent::CloseRequested { api, .. } => {
+                        api.prevent_close();
+                        panel::hide(w.app_handle());
+                    }
+                    _ => {}
+                }
+                return;
+            }
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 api.prevent_close();
                 let _ = w.hide();
@@ -100,6 +115,7 @@ fn main() {
                 window.set_title(name)?;
             }
             let core = Monitor::new(open_store(app)?)?;
+            app.manage(panel::LastHidden::default());
             tray::install(app, core.clone())?;
             app.manage(core.clone());
 

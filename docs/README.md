@@ -30,3 +30,4 @@ docs/
 | [分时图的数据窗口](specs/intraday-charts.md)             | 规格 | 工作区已实现 |
 | [计算器与分时图验收计划](plans/calculator-and-charts.md) | 计划 | 进行中       |
 | [详情图时间轴缩放计划](plans/chart-zoom.md)              | 计划 | 进行中       |
+| [菜单栏面板计划](plans/tray-panel.md)                    | 计划 | 进行中       |

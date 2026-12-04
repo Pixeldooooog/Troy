@@ -41,6 +41,12 @@ export const icon = {
       <path d="M6.6 13.8a1.5 1.5 0 0 0 2.8 0" />
     </svg>
   ),
+  pin: (
+    <svg viewBox="0 0 16 16" aria-hidden>
+      <path d="M6 2.5h4l-.6 4 2.1 2.2H4.5L6.6 6.5z" />
+      <path d="M8 8.7V14" />
+    </svg>
+  ),
   edit: (
     <svg viewBox="0 0 16 16" aria-hidden>
       <path d="M10.5 2.5l3 3L6 13H3v-3z" />

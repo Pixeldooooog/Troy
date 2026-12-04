@@ -1,9 +1,12 @@
 /** Stand-in for @tauri-apps/api/event in `npm run dev:mock`. */
 const handlers = new Set<() => void>();
 
-export async function listen(_event: string, handler: () => void) {
-  handlers.add(handler);
-  return () => void handlers.delete(handler);
+// Only quote updates are simulated; other events (navigate) never fire here.
+export async function listen<T>(event: string, handler: (e?: { payload: T }) => void) {
+  if (event !== "market-changed") return () => {};
+  const h = () => handler();
+  handlers.add(h);
+  return () => void handlers.delete(h);
 }
 
 /** Simulates the core announcing new data. */

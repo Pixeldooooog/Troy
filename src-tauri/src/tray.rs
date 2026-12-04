@@ -13,7 +13,7 @@ use std::{
 use tauri::{
     image::Image,
     menu::{IconMenuItem, Menu, MenuItem, PredefinedMenuItem},
-    tray::{TrayIcon, TrayIconBuilder},
+    tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent},
     App, AppHandle, Emitter, Manager, Wry,
 };
 use troy_core::{
@@ -64,6 +64,19 @@ pub fn install(app: &mut App, core: Monitor) -> tauri::Result<()> {
         TrayIconBuilder::new().icon(Image::from_bytes(include_bytes!("../icons/icon.png"))?);
     let tray = builder
         .menu(&built.menu)
+        // Left click opens the panel; the native menu stays on right click.
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                rect,
+                ..
+            } = event
+            {
+                crate::panel::toggle(tray.app_handle(), rect);
+            }
+        })
         .on_menu_event(|app, e| match e.id.as_ref() {
             "open" => crate::show(app),
             "exit" => app.exit(0),
@@ -97,7 +110,7 @@ pub fn install(app: &mut App, core: Monitor) -> tauri::Result<()> {
                 continue;
             }
             previous = Some(stamp);
-            let _ = handle.emit_to("main", "market-changed", s.revision);
+            let _ = handle.emit("market-changed", s.revision);
             if closes_at.is_none_or(|t| t.elapsed() >= Duration::from_secs(60)) {
                 if let Ok(trends) = core.overview() {
                     closes = trends

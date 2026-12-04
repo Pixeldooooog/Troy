@@ -259,6 +259,9 @@ export const zh = {
     sge_au9999: "上金",
     xauusd_live_proxy: "国际",
   } as Record<string, string>,
+  panelOpen: "打开 Troy",
+  panelQuit: "退出",
+  panelEmpty: "还没有行情",
   units: { cny: "元/克", sgd: "新元/克", usd: "美元/盎司" },
 };
 

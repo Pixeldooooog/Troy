@@ -144,6 +144,9 @@ export async function invoke<T>(command: string, args: Args = {}): Promise<T> {
         return null;
       case "open_update_page":
       case "install_update":
+      case "open_main":
+      case "hide_panel":
+      case "quit_app":
         return null;
       case "history": {
         const s = args.seconds as number;
