@@ -356,3 +356,46 @@ article:has(> .chart),
   width: 100%;
   height: 100%;
 }
+
+/* Time-axis zoom: grab to pan, a chip shows the visible span and resets it. */
+.candle-plot svg {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.candle-plot.zoomed svg {
+  cursor: grab;
+}
+.candle-plot.panning svg {
+  cursor: grabbing;
+}
+.zoom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 2px 4px 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--ink-2);
+  font-size: 11px;
+}
+.zoom-chip span {
+  padding: 1px 7px;
+  border-radius: 99px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  font-weight: 600;
+}
+.zoom-chip:hover span {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.zoom-chip + i {
+  margin-left: 0;
+}
+.alert-line.off .target {
+  opacity: 0.45;
+}
+.alert-price-tag.off {
+  opacity: 0.8;
+}

@@ -1,6 +1,6 @@
 # Troy 文档
 
-状态：生效　　最后更新：2026-11-29
+状态：生效　　最后更新：2026-12-03
 
 本目录是 Troy 设计与开发的事实来源。开发前先读 [架构总览](architecture.md)。
 
@@ -29,3 +29,4 @@ docs/
 | [银行积存金保本计算器](specs/bank-calculator.md)         | 规格 | 工作区已实现 |
 | [分时图的数据窗口](specs/intraday-charts.md)             | 规格 | 工作区已实现 |
 | [计算器与分时图验收计划](plans/calculator-and-charts.md) | 计划 | 进行中       |
+| [详情图时间轴缩放计划](plans/chart-zoom.md)              | 计划 | 进行中       |

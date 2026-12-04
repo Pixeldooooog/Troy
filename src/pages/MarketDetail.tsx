@@ -5,6 +5,7 @@ import type { Run } from "@/hooks/useSnapshot";
 import { en } from "@/i18n/en";
 import { useT } from "@/i18n";
 import { api } from "@/lib/api";
+import type { Span } from "@/lib/chartZoom";
 import { fmt, signed, trendClass } from "@/lib/format";
 import { BENCHMARKS, SGE, SPOT, FX, OUNCE, tone, unitOf } from "@/lib/markets";
 import { dayChange, premiumOverSge } from "@/lib/portfolio";
@@ -82,6 +83,10 @@ export function MarketDetail({
     t.markets[market],
   ];
   const bars = series.key === key ? series.bars : [];
+  // Zoomed time window; switching market, chart type or interval shows the full window again.
+  const [zoom, setZoom] = useState<{ key: string; view: Span | null }>({ key: "", view: null });
+  const view = zoom.key === key ? zoom.view : null;
+  const shown = view ? bars.filter((b) => b.time >= view.start && b.time <= view.end) : bars;
   const spot = market === SPOT;
   const converted = mode === "yuan_per_gram" && spot;
   const fx = data?.readings.find((r) => r.market === FX);
@@ -99,14 +104,14 @@ export function MarketDetail({
   const sge = data?.readings.find((r) => r.market === SGE)?.quote ?? null;
   const columns: [string, string, string?][][] = [
     [
-      [t.rangeOpen, bars.length && ready ? fmt(displayPrice(bars[0].open)) : "—"],
+      [t.rangeOpen, shown.length && ready ? fmt(displayPrice(shown[0].open)) : "—"],
       [
         t.rangeHigh,
-        bars.length && ready ? fmt(displayPrice(Math.max(...bars.map((b) => b.high)))) : "—",
+        shown.length && ready ? fmt(displayPrice(Math.max(...shown.map((b) => b.high)))) : "—",
       ],
       [
         t.rangeLow,
-        bars.length && ready ? fmt(displayPrice(Math.min(...bars.map((b) => b.low)))) : "—",
+        shown.length && ready ? fmt(displayPrice(Math.min(...shown.map((b) => b.low)))) : "—",
       ],
     ],
     ...(isBenchmark
@@ -284,6 +289,8 @@ export function MarketDetail({
           displayPrice={displayPrice}
           onTargetChange={(price) => run(api.setLimit(market, price))}
           chartType={chartType}
+          view={view}
+          onViewChange={(next) => setZoom({ key, view: next })}
           target={ready ? limit : undefined}
           bars={ready ? bars : []}
           seconds={seconds}
