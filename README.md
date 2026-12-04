@@ -89,7 +89,7 @@ Open **Settings → About** and choose **Check for updates** to check immediatel
 ## Usage
 
 1. Click the drawer beside **Overview** to manage your accounts, or open **Settings → Holdings**. Grams and cost are optional and enable P&L.
-2. The **Overview** shows your holdings, relative performance, benchmarks and the price ranking. Click any card or ticker item for details.
+2. The **Overview** shows your holdings, relative performance, benchmarks and the price ranking. Click any card or ticker item for details. The scrolling ticker appears while the sidebar is collapsed.
 3. On a market's page, **pin it to the menu bar or tray** or **set a price alert**.
 
 | Shortcut                  | Action         |

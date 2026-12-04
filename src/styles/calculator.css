@@ -76,3 +76,31 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0 24px;
 }
+/* Placeholders the estimate really uses read like values. */
+.calc-input.fallback input::placeholder {
+  color: var(--ink-2);
+}
+.calc-hero {
+  flex-basis: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.calc-hero strong {
+  font-size: 32px;
+  letter-spacing: -0.6px;
+}
+.calc-result .calc-hero p {
+  margin-top: 4px;
+  color: var(--ink-2);
+}
+.calc-state {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 29px;
+  color: var(--ink-2);
+}
+.calc-source {
+  font-size: 11px;
+}

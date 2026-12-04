@@ -1,5 +1,5 @@
 import { sourceTiming, statusLabel } from "@/lib/quoteTiming";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CandleChart } from "@/components/charts/CandleChart";
 import type { Run } from "@/hooks/useSnapshot";
 import { en } from "@/i18n/en";
@@ -39,6 +39,16 @@ export function MarketDetail({
   const [editingMarket, setEditingMarket] = useState<string | null>(null);
   const editing = editingMarket === market;
   const edit = (open: boolean) => setEditingMarket(open ? market : null);
+  const anchor = useRef<HTMLDivElement>(null);
+  // Clicking anywhere outside the button and its popover closes it, like a menu.
+  useEffect(() => {
+    if (!editing) return;
+    const close = (e: PointerEvent) => {
+      if (!anchor.current?.contains(e.target as Node)) setEditingMarket(null);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [editing]);
   const [series, setSeries] = useState<{ key: string; bars: Candle[] }>({
     key: "",
     bars: [],
@@ -160,7 +170,7 @@ export function MarketDetail({
           >
             {(data?.pinned === market ? t.pinnedTo : t.pinTo) + tray}
           </button>
-          <div className="popover-anchor">
+          <div className="popover-anchor" ref={anchor}>
             <button
               className={limit ? "primary" : "ghost"}
               disabled={!data}

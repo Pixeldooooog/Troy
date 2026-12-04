@@ -131,7 +131,7 @@ export function Settings({
                 onChange={(upDown) => update({ upDown })}
               />
             </Row>
-            <Row label={t.showTicker}>
+            <Row label={t.showTicker} hint={t.showTickerHint}>
               <label className="switch">
                 <input
                   type="checkbox"

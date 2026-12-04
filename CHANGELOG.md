@@ -16,3 +16,9 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 ### Changed
 
 - Intraday charts use a 09:10–22:30 Beijing time window. The comparison chart starts with one series and keeps separate selections for each price axis.
+- New look: light warm-paper and dark Indigo hour gradients, quiet gold accents and light film grain. Texture sits in the sidebar (hatching) and in a halftone band at the top of the trend, detail chart and calculator result cards. Change badges are tinted instead of filled, chart legends are chips, and the detail page puts the chart and its stats on one card with a larger price.
+- The comparison chart labels its % axis as measured from the first sample in the window.
+- The calculator shows an example amount instead of a fake value, focuses the amount field, puts the results above the fee rules and leads with the price that recovers the whole cost and how far the current redemption price is from it.
+- The price alert popover closes when you click outside it.
+- The sidebar explains the menu-bar dot and any delayed or stale status dots on screen.
+- The scrolling ticker only appears while the sidebar is collapsed.

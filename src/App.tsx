@@ -67,7 +67,10 @@ export function App() {
           updateVersion={available?.version}
         />
         <div className="content">
-          {settings.ticker && <Ticker data={data} series={series} open={open} />}
+          {/* The expanded sidebar already lists every quote. */}
+          {settings.ticker && settings.collapsed && (
+            <Ticker data={data} series={series} open={open} />
+          )}
           <SwipePager
             current={current}
             order={["overview", ...markets]}

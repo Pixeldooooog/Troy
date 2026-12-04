@@ -130,6 +130,7 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
               {s.label}
             </button>
           ))}
+          {relative && <small title={t.intervalBase}>{t.sinceFirst}</small>}
         </div>
         <div className="segments" role="radiogroup" aria-label={t.yAxis}>
           {(
@@ -273,6 +274,9 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
           {active == null &&
             tags.map(({ s, last, ty }) => (
               <g key={s.id} className={"end-tag" + (focus && focus !== s.id ? " dim" : "")}>
+                <title>
+                  {s.label + " " + display(last.value) + (relative ? " · " + t.sinceFirst : "")}
+                </title>
                 <circle cx={x(last.time)} cy={y(last.value)} r="2.2" fill={s.color} />
                 <rect x={right + 3} y={ty - 8.5} width="58" height="17" rx="4" fill={s.color} />
                 <text x={right + 32} y={ty + 4} textAnchor="middle">

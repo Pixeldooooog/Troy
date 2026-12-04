@@ -54,6 +54,14 @@ export function Sidebar({
   const [settings, update] = useSettings();
   const { collapsed } = settings;
   const current = page.kind === "market" ? page.id : null;
+  // Explain only the marks that are on screen: the menu-bar pin and non-live statuses.
+  const legend = new Map<string, string>();
+  if (data?.pinned && markets.includes(data.pinned)) legend.set(t.inMenuBar, "pin");
+  for (const id of markets) {
+    const r = data?.readings.find((x) => x.market === id);
+    if (r && r.status !== "live") legend.set(statusLabel(r, t), tone(r.status));
+  }
+  const legendEntries = [...legend].map(([label, cls]) => [cls, label] as const);
   const row = (id: string) => {
     const r = data?.readings.find((x) => x.market === id);
     const mark = bankMarks[en.short[id]];
@@ -160,6 +168,16 @@ export function Sidebar({
           )}
           {markets.map(row)}
           {!collapsed && !markets.length && <p className="empty">{t.emptyList}</p>}
+          {!collapsed && legendEntries.length > 0 && (
+            <p className="dot-legend">
+              {legendEntries.map(([cls, label]) => (
+                <span key={label}>
+                  {cls === "pin" ? <em className="pin">●</em> : <i className={"dot " + cls} />}
+                  {label}
+                </span>
+              ))}
+            </p>
+          )}
         </section>
       </nav>
       <div className="sidefoot">

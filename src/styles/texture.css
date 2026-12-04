@@ -1,0 +1,248 @@
+/*
+ * Textured gradients: surfaces, film grain, hatching and halftone.
+ * Colours come from tokens.css; this file only arranges the layers.
+ * Texture is concentrated in two places — the sidebar (hatching) and the header
+ * band of the trend card (halftone) — so the rest of the page stays quiet.
+ * Images must stay local files (the desktop CSP blocks data: URLs).
+ */
+
+/* ── Page ─────────────────────────────────────────────── */
+body {
+  background: var(--g-page) fixed;
+  min-height: 100vh;
+}
+
+/* Film grain over the whole window, like a printed card. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: url("../assets/textures/grain.png") repeat;
+  background-size: 192px;
+  opacity: var(--grain-opacity);
+}
+
+/* ── Sidebar: vertical gradient with fading 45° hatching ─ */
+aside {
+  background: var(--g-side);
+  isolation: isolate;
+}
+aside::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 340px;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--tex-ink) 0 1px, transparent 1px 6px);
+  mask-image: linear-gradient(180deg, #000 0%, #000a 35%, transparent 100%);
+}
+.brand {
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  background: var(--g-gold-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.brand img {
+  filter: drop-shadow(0 1px 2px #0000002e);
+}
+.navitem[aria-current],
+.watch[aria-current] {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+/* ── Type ─────────────────────────────────────────────── */
+h1 {
+  letter-spacing: -0.4px;
+}
+.cardhead h2,
+.ov-grid h2 {
+  letter-spacing: 0.2px;
+}
+
+/* ── Ticker ───────────────────────────────────────────── */
+.ticker {
+  background:
+    linear-gradient(90deg, #f4c99e14, transparent 40%, #82689712),
+    color-mix(in srgb, var(--panel) 80%, transparent);
+}
+
+/* ── Cards ────────────────────────────────────────────── */
+.card {
+  position: relative;
+  background: var(--g-card);
+}
+/* Gold hairline along the top edge of raised cards. */
+.card:not(.bench, .rank, .emptystate)::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  pointer-events: none;
+  background: var(--g-edge);
+  opacity: 0.75;
+}
+/*
+ * Trend card: a textured header band. Layers, top first: a cover that fades
+ * from clear to the card colour, halftone dots, a warm glow, the card colour.
+ * The dots show behind the title and legend and are gone before the plot.
+ */
+:root {
+  --band:
+    linear-gradient(180deg, transparent 0, var(--panel) 104px),
+    radial-gradient(circle, var(--tex-dot) 1.15px, transparent 1.7px) 0 0 / 8px 8px,
+    radial-gradient(70% 140px at 100% 0, var(--glow), transparent 70%), var(--panel);
+}
+.overview-page .trend {
+  background: var(--band);
+  box-shadow: var(--shadow);
+}
+
+/* Detail page: the chart and its stats sit on the same textured card. */
+.detail-head {
+  border-bottom: 0;
+  padding-bottom: 6px;
+}
+.detail-id h1 {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+.detail-price b {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+.detail-price span {
+  font-size: 13px;
+}
+.chart {
+  position: relative;
+  margin-top: 8px;
+  padding: 12px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--band);
+  box-shadow: var(--shadow);
+}
+.chart::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--g-edge);
+  opacity: 0.75;
+}
+.overview-page .holding {
+  background: var(--g-card);
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.overview-page .holding:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  transform: translateY(-1px);
+}
+.overview-page .holding:hover::before {
+  opacity: 1;
+}
+
+/* Change badges: tinted, not filled, so they sit inside the quiet palette. */
+.badge {
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.badge.up {
+  color: var(--rise);
+  background: color-mix(in srgb, var(--rise) 12%, transparent);
+}
+.badge.down {
+  color: var(--fall);
+  background: color-mix(in srgb, var(--fall) 12%, transparent);
+}
+
+/* Legend chips: hidden series read as "off", not as deleted. */
+.series-legend button {
+  padding: 2px 8px 2px 7px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+}
+.series-legend button[aria-pressed="true"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-color: var(--line);
+}
+.series-legend button[aria-pressed="false"] {
+  text-decoration: none;
+  opacity: 1;
+  color: var(--muted);
+}
+.series-legend button[aria-pressed="false"] i {
+  opacity: 0.35;
+}
+.series-legend button[aria-pressed="false"]:hover {
+  color: var(--ink-2);
+  border-color: var(--line);
+}
+
+/* ── Controls: quiet gold tint for the selected / primary state ── */
+button.primary {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  color: var(--accent);
+}
+button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  filter: none;
+}
+.segments {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+.segments button[aria-pressed="true"],
+.segments button[aria-checked="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.tabs button[aria-selected="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.switch input:checked + i {
+  background: var(--g-gold);
+}
+.calc-hero strong {
+  font-weight: 700;
+}
+
+/* Calculator: input sections are plain cards, the result card carries the band. */
+.calc-section {
+  background: var(--g-card);
+  box-shadow: var(--shadow);
+}
+.calc-result {
+  position: relative;
+  background: var(--band);
+  box-shadow: var(--shadow);
+}
+.calc-result::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: var(--g-edge);
+  opacity: 0.75;
+}

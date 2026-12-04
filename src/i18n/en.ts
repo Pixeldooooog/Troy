@@ -2,6 +2,11 @@ import type { Dict } from "./zh";
 
 export const en: Dict = {
   calc: {
+    amountExample: "e.g. 5000",
+    versusRedemption: "vs. current redemption",
+    stillShort: "still to rise",
+    alreadyThere: "already recoverable now",
+    source: "Fee source",
     toRecover: "Weight to recover outlay at sale price",
     insufficient: "Full holding falls short",
     title: "Break-even calculator",
@@ -93,6 +98,7 @@ export const en: Dict = {
   noMinute: "No sample",
   inspectTrend: "Inspect minute quotes. Use the left and right arrow keys to move.",
   selectSeries: "Select a market in the legend",
+  sinceFirst: "vs. first sample",
   intervalBase: "Each series starts from its first sample in the window.",
   fxBasis: (rate: string) => `Spot gold uses the current USD/CNY reference of ${rate}.`,
   fxMissing: "Showing CNY quotes. A current USD/CNY rate is needed to convert spot gold.",
@@ -139,6 +145,7 @@ export const en: Dict = {
   belowTarget: "Below target",
   quoted: "quoted",
   observed: "observed",
+  inMenuBar: "In menu bar",
   pinnedTo: "Pinned to ",
   pinTo: "Pin to ",
   menubar: "menu bar",
@@ -193,6 +200,8 @@ export const en: Dict = {
   redUp: "Red up, green down",
   greenUp: "Green up, red down",
   showTicker: "Scrolling ticker",
+  showTickerHint:
+    "Shown only while the sidebar is collapsed; the expanded sidebar already lists every quote",
   holdingsTitle: "Holdings",
   holdingsDesc:
     "Turn on the accounts you hold. Grams and cost are optional, used for P&L, and stay on this computer.",

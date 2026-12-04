@@ -1,6 +1,11 @@
 /** Simplified Chinese strings. The source of truth for keys. */
 export const zh = {
   calc: {
+    amountExample: "例如 5000",
+    versusRedemption: "较当前赎回价",
+    stillShort: "还需上涨",
+    alreadyThere: "当前已可收回本金",
+    source: "费率来源",
     toRecover: "按预计卖价收回本金需卖出",
     insufficient: "全部卖出仍不足",
     title: "保本计算器",
@@ -89,6 +94,7 @@ export const zh = {
   noMinute: "无采样",
   inspectTrend: "查看分钟报价，可按左右方向键切换分钟",
   selectSeries: "选择图例中的品种来查看走势",
+  sinceFirst: "较窗口首笔",
   intervalBase: "各品种以窗口内首笔采样价为基准。",
   fxBasis: (rate: string) => `国际金按本次美元兑人民币参考汇率 ${rate} 折算。`,
   fxMissing: "仅显示人民币报价。国际金折算需有效的美元兑人民币汇率。",
@@ -133,6 +139,7 @@ export const zh = {
   belowTarget: "已低于目标",
   quoted: "报价",
   observed: "采集",
+  inMenuBar: "显示在菜单栏",
   pinnedTo: "已固定到",
   pinTo: "固定到",
   menubar: "菜单栏",
@@ -189,6 +196,7 @@ export const zh = {
   redUp: "红涨绿跌",
   greenUp: "绿涨红跌",
   showTicker: "顶部行情滚动条",
+  showTickerHint: "仅在侧栏收起时显示，展开的侧栏已列出全部报价",
   holdingsTitle: "持仓",
   holdingsDesc: "打开你持有的积存金。克数和成本价选填，用来算盈亏，只存在这台电脑上。",
   held: "持有",

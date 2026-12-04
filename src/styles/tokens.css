@@ -1,32 +1,58 @@
+/*
+ * Palette: light = warm paper under an apricot morning glow, dark = Indigo hour
+ * (indigo → plum → apricot). Gold accents follow the Autumn ridge ramp.
+ * Decorative layers (grain, hatching, halftone) live in texture.css and read the
+ * --g-* / --tex-* tokens below, so each theme only swaps values here.
+ */
 :root {
   color-scheme: light;
-  --bg: #f5f5f2;
-  --panel: #ffffff;
-  --side: #eeeeea;
-  --ink: #1b1d19;
-  --ink-2: #4a4e46;
+  --bg: #f8f6f1;
+  --panel: #fffdf9;
+  --side: #f2eee6;
+  --ink: #1e1b16;
+  --ink-2: #4d483f;
   --sge-line: #007871;
   --spot-line: #7043a3;
-  --muted: #868b81;
-  --line: #e5e5df;
-  --line-strong: #d2d3cb;
-  --hover: #e8e8e2;
+  --muted: #878275;
+  --line: #ebe6dc;
+  --line-strong: #d6cfbf;
+  --hover: #eeeae1;
   --accent: #8a6a1f;
-  --accent-soft: #f4edda;
+  --accent-soft: #f5ecd5;
   --red: #c9413a;
   --green: #1d8a69;
   --ok: #2e9a5f;
   --info: #3b7bd1;
   --warn: #d08a1c;
-  --off: #a3a69e;
+  --off: #a7a294;
   --c1: #b8862a;
   --c2: #3a73c9;
   --c3: #c4523c;
   --c4: #2c9a86;
   --c5: #8a5cc9;
   --c6: #5d8f2a;
-  --shadow: 0 1px 2px #0000000a, 0 1px 1px #00000005;
+  --shadow: 0 1px 2px #3a2a100d, 0 4px 14px -6px #3a2a1014;
   --radius: 10px;
+
+  /* Gradients */
+  --g-page:
+    radial-gradient(1100px 460px at 100% -12%, #f4c99e2e, transparent 62%),
+    radial-gradient(800px 420px at 8% -18%, #8268970d, transparent 60%),
+    linear-gradient(180deg, #faf8f4 0%, #f8f6f1 45%, #f4f2ec 100%);
+  --g-side: linear-gradient(180deg, #f3eee5 0%, #f1ede5 38%, #eeebe4 100%);
+  --g-card: linear-gradient(180deg, #fffefb 0%, #fbf8f1 100%);
+  --g-edge: linear-gradient(90deg, #c99a3e, #ecc98299 45%, transparent 85%);
+  --g-gold: linear-gradient(135deg, #9a7425 0%, #c99a3e 32%, #ecc982 56%, #b98a32 100%);
+  --on-gold: #2a1e07;
+  --g-gold-text: linear-gradient(135deg, #6e4f12 0%, #a67c2a 50%, #7a5a17 100%);
+  --gold-soft: linear-gradient(90deg, #f3e6c6, #f5ecd500 90%);
+
+  /* Textures */
+  --tex-ink: #8a6a1f33;
+  --tex-dot: #a4563130;
+  --glow: #f4c99e47;
+  --grain-opacity: 0.08;
+
   font:
     13px -apple-system,
     BlinkMacSystemFont,
@@ -41,62 +67,92 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #141513;
-  --panel: #1d1e1b;
-  --side: #181917;
-  --ink: #ecede8;
-  --ink-2: #c1c4bb;
+  --bg: #121320;
+  --panel: #1a1c2b;
+  --side: #17192b;
+  --ink: #ecebf2;
+  --ink-2: #c4c3d3;
   --sge-line: #64cec0;
   --spot-line: #ca9cf2;
-  --muted: #8a8e85;
-  --line: #2b2d29;
-  --line-strong: #3a3d37;
-  --hover: #252723;
-  --accent: #dcb86c;
-  --accent-soft: #312b1c;
+  --muted: #8d8ca4;
+  --line: #2a2c40;
+  --line-strong: #3a3c54;
+  --hover: #24263a;
+  --accent: #e2bd72;
+  --accent-soft: #2f2a26;
   --red: #ee6b64;
   --green: #48c095;
   --ok: #4cc283;
   --info: #6ea6f0;
   --warn: #e8a945;
-  --off: #63665f;
+  --off: #64657c;
   --c1: #e0b55c;
   --c2: #6ea2f0;
   --c3: #ee7f69;
   --c4: #4cc7b0;
   --c5: #b48cf0;
   --c6: #93c45a;
-  --shadow: none;
+  --shadow: 0 1px 0 #ffffff08 inset, 0 8px 24px -12px #00000080;
+  --g-page:
+    radial-gradient(1000px 480px at 100% -16%, #dba29e1f, transparent 62%),
+    radial-gradient(900px 560px at 0% -10%, #403d6e5c, transparent 64%),
+    linear-gradient(180deg, #171a2e 0%, #121320 42%, #0f1018 100%);
+  --g-side: linear-gradient(180deg, #23284f 0%, #1d2040 28%, #171a2e 64%, #121320 100%);
+  --g-card: linear-gradient(180deg, #1e2032 0%, #191b29 100%);
+  --g-edge: linear-gradient(90deg, #e2bd72cc, #dba29e66 45%, transparent 85%);
+  --g-gold: linear-gradient(135deg, #b8862a 0%, #e0b55c 34%, #f4d9a0 58%, #c9963f 100%);
+  --on-gold: #23180a;
+  --g-gold-text: var(--g-gold);
+  --gold-soft: linear-gradient(90deg, #e2bd7229, #e2bd7200 90%);
+  --tex-ink: #c8b8f026;
+  --tex-dot: #dba29e2b;
+  --glow: #dba29e1f;
+  --grain-opacity: 0.14;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --bg: #141513;
-    --panel: #1d1e1b;
-    --side: #181917;
-    --ink: #ecede8;
-    --ink-2: #c1c4bb;
+    --bg: #121320;
+    --panel: #1a1c2b;
+    --side: #17192b;
+    --ink: #ecebf2;
+    --ink-2: #c4c3d3;
     --sge-line: #64cec0;
     --spot-line: #ca9cf2;
-    --muted: #8a8e85;
-    --line: #2b2d29;
-    --line-strong: #3a3d37;
-    --hover: #252723;
-    --accent: #dcb86c;
-    --accent-soft: #312b1c;
+    --muted: #8d8ca4;
+    --line: #2a2c40;
+    --line-strong: #3a3c54;
+    --hover: #24263a;
+    --accent: #e2bd72;
+    --accent-soft: #2f2a26;
     --red: #ee6b64;
     --green: #48c095;
     --ok: #4cc283;
     --info: #6ea6f0;
     --warn: #e8a945;
-    --off: #63665f;
+    --off: #64657c;
     --c1: #e0b55c;
     --c2: #6ea2f0;
     --c3: #ee7f69;
     --c4: #4cc7b0;
     --c5: #b48cf0;
     --c6: #93c45a;
-    --shadow: none;
+    --shadow: 0 1px 0 #ffffff08 inset, 0 8px 24px -12px #00000080;
+    --g-page:
+      radial-gradient(1000px 480px at 100% -16%, #dba29e1f, transparent 62%),
+      radial-gradient(900px 560px at 0% -10%, #403d6e5c, transparent 64%),
+      linear-gradient(180deg, #171a2e 0%, #121320 42%, #0f1018 100%);
+    --g-side: linear-gradient(180deg, #23284f 0%, #1d2040 28%, #171a2e 64%, #121320 100%);
+    --g-card: linear-gradient(180deg, #1e2032 0%, #191b29 100%);
+    --g-edge: linear-gradient(90deg, #e2bd72cc, #dba29e66 45%, transparent 85%);
+    --g-gold: linear-gradient(135deg, #b8862a 0%, #e0b55c 34%, #f4d9a0 58%, #c9963f 100%);
+    --on-gold: #23180a;
+    --g-gold-text: var(--g-gold);
+    --gold-soft: linear-gradient(90deg, #e2bd7229, #e2bd7200 90%);
+    --tex-ink: #c8b8f026;
+    --tex-dot: #dba29e2b;
+    --glow: #dba29e1f;
+    --grain-opacity: 0.14;
   }
 }
 :root {

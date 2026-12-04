@@ -392,3 +392,23 @@ nav .watchlist-picker {
   width: 20px;
   height: 20px;
 }
+.dot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  padding: 6px 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.dot-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.dot-legend .pin {
+  margin: 0;
+  vertical-align: 0;
+}
