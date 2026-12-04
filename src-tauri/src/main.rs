@@ -147,16 +147,20 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("Troy 桌面宿主启动失败")
-        .run(|app, event| match event {
-            // Released windows must not end the app; explicit quits pass an exit code.
-            tauri::RunEvent::ExitRequested {
-                code: None, api, ..
-            } => api.prevent_exit(),
-            #[cfg(target_os = "macos")]
-            tauri::RunEvent::Reopen {
-                has_visible_windows: false,
-                ..
-            } => show(app),
-            _ => {}
-        });
+        // `app` is only needed on macOS, where the Dock can reopen a released window.
+        .run(
+            |#[cfg_attr(not(target_os = "macos"), allow(unused_variables))] app, event| match event
+            {
+                // Released windows must not end the app; explicit quits pass an exit code.
+                tauri::RunEvent::ExitRequested {
+                    code: None, api, ..
+                } => api.prevent_exit(),
+                #[cfg(target_os = "macos")]
+                tauri::RunEvent::Reopen {
+                    has_visible_windows: false,
+                    ..
+                } => show(app),
+                _ => {}
+            },
+        );
 }
