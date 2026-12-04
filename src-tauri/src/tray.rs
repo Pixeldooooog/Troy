@@ -3,23 +3,29 @@
 //! The menu is grouped like the sidebar: held accounts, other banks, market
 //! benchmarks, the last alert, then app actions. It is rebuilt only when that
 //! grouping changes; otherwise the existing items are relabelled in place.
+//! On macOS the icon is a template image so it follows the menu bar's
+//! appearance, and the title carries the pinned price with a direction arrow.
 use std::{
     collections::BTreeMap,
     thread,
     time::{Duration, Instant},
 };
 use tauri::{
-    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
+    image::Image,
+    menu::{IconMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::{TrayIcon, TrayIconBuilder},
     App, AppHandle, Emitter, Manager, Wry,
 };
 use troy_core::{
     market::Instrument,
     monitor::{Monitor, Reading, Snapshot, Status},
-    storage::Lang,
+    storage::{Lang, UpDown},
 };
 
-use crate::text::{market, text};
+use crate::{
+    glyph::{self, Move},
+    text::{market, text},
+};
 
 /// What decides the menu's structure; a change means the menu is rebuilt.
 #[derive(Clone, PartialEq)]
@@ -27,22 +33,36 @@ struct Layout {
     held: Vec<Instrument>,
     lang: Lang,
     has_alert: bool,
+    up_down: UpDown,
 }
 
 struct Built {
     menu: Menu<Wry>,
-    markets: Vec<(Instrument, CheckMenuItem<Wry>)>,
+    markets: Vec<MarketItem>,
     last: Option<MenuItem<Wry>>,
+}
+
+struct MarketItem {
+    market: Instrument,
+    item: IconMenuItem<Wry>,
+    /// Icon currently set, so it is only redrawn when it changes.
+    shown: Option<(bool, Move)>,
 }
 
 pub fn install(app: &mut App, core: Monitor) -> tauri::Result<()> {
     let handle = app.handle().clone();
     let layout = layout_of(&core, core.snapshot().ok().as_ref());
     let built = build(&handle, &layout)?;
-    let tray = TrayIconBuilder::new()
-        .icon(tauri::image::Image::from_bytes(include_bytes!(
-            "../icons/icon.png"
+    #[cfg(target_os = "macos")]
+    let builder = TrayIconBuilder::new()
+        .icon(Image::from_bytes(include_bytes!(
+            "../icons/tray-template.png"
         ))?)
+        .icon_as_template(true);
+    #[cfg(not(target_os = "macos"))]
+    let builder =
+        TrayIconBuilder::new().icon(Image::from_bytes(include_bytes!("../icons/icon.png"))?);
+    let tray = builder
         .menu(&built.menu)
         .on_menu_event(|app, e| match e.id.as_ref() {
             "open" => crate::show(app),
@@ -97,21 +117,19 @@ pub fn install(app: &mut App, core: Monitor) -> tauri::Result<()> {
                     Err(e) => eprintln!("{e}"),
                 }
             }
-            render(&s, &built, &closes, &tray);
+            render(&s, &mut built, &closes, &tray, layout.up_down);
         }
     });
     Ok(())
 }
 
 fn layout_of(core: &Monitor, s: Option<&Snapshot>) -> Layout {
-    let held = core
-        .settings()
-        .map(|settings| settings.held)
-        .unwrap_or_default();
+    let settings = core.settings().unwrap_or_default();
     Layout {
-        held: held.into_iter().filter(|m| m.is_bank()).collect(),
+        held: settings.held.into_iter().filter(|m| m.is_bank()).collect(),
         lang: s.map(|s| s.lang).unwrap_or_default(),
         has_alert: s.is_some_and(|s| s.last_alert.is_some()),
+        up_down: settings.up_down,
     }
 }
 
@@ -145,16 +163,20 @@ fn build(app: &AppHandle, layout: &Layout) -> tauri::Result<Built> {
         first = false;
         menu.append(&heading(app, id, title)?)?;
         for &m in group {
-            let item = CheckMenuItem::with_id(
+            let item = IconMenuItem::with_id(
                 app,
                 m.id(),
                 market(m, layout.lang),
                 true,
-                false,
+                None,
                 None::<&str>,
             )?;
             menu.append(&item)?;
-            markets.push((m, item));
+            markets.push(MarketItem {
+                market: m,
+                item,
+                shown: None,
+            });
         }
     }
     let last = if layout.has_alert {
@@ -198,6 +220,34 @@ fn label(r: &Reading, close: Option<f64>, lang: Lang) -> String {
     )
 }
 
+/// Today's change in percent against the previous close.
+fn change_pct(price: Option<f64>, close: Option<f64>) -> Option<f64> {
+    let (price, prev) = (price?, close.filter(|p| *p > 0.0)?);
+    Some((price / prev - 1.0) * 100.0)
+}
+
+/// Menu bar title: "工行 760.52 ▲0.21%". A trailing dot marks a price that is
+/// not live; the window and the tooltip say why.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn format_title(name: &str, price: Option<f64>, close: Option<f64>, live: bool) -> String {
+    let mut title = match price {
+        Some(price) => format!("{name} {price:.2}"),
+        None => format!("{name} —"),
+    };
+    if let Some(pct) = change_pct(price, close) {
+        let arrow = match Move::of(Some(pct)) {
+            Move::Up => "▲",
+            Move::Down => "▼",
+            _ => "",
+        };
+        title += &format!(" {arrow}{:.2}%", pct.abs());
+    }
+    if !live {
+        title += " ·";
+    }
+    title
+}
+
 fn format_label(
     name: &str,
     price: Option<f64>,
@@ -208,8 +258,7 @@ fn format_label(
         Some(price) => format!("{name}  {price:.2}"),
         None => format!("{name}  —"),
     };
-    if let (Some(price), Some(prev)) = (price, close.filter(|p| *p > 0.0)) {
-        let pct = (price / prev - 1.0) * 100.0;
+    if let Some(pct) = change_pct(price, close) {
         let sign = if pct >= 0.005 {
             "+"
         } else if pct <= -0.005 {
@@ -225,15 +274,33 @@ fn format_label(
     label
 }
 
-fn render(s: &Snapshot, built: &Built, closes: &BTreeMap<Instrument, f64>, tray: &TrayIcon) {
+fn render(
+    s: &Snapshot,
+    built: &mut Built,
+    closes: &BTreeMap<Instrument, f64>,
+    tray: &TrayIcon,
+    up_down: UpDown,
+) {
     let lang: Lang = s.lang;
     let t = text(lang);
-    for (m, item) in &built.markets {
-        let _ = item.set_checked(*m == s.pinned);
-        let Some(r) = s.readings.iter().find(|r| r.market == *m) else {
-            continue;
-        };
-        let _ = item.set_text(label(r, closes.get(m).copied(), lang));
+    for row in &mut built.markets {
+        let r = s.readings.iter().find(|r| r.market == row.market);
+        let price = r.and_then(|r| r.quote.as_ref()).map(|q| q.price);
+        let close = closes.get(&row.market).copied();
+        let icon = (row.market == s.pinned, Move::of(change_pct(price, close)));
+        if row.shown != Some(icon) {
+            let pixels = glyph::rgba(icon.0, icon.1, up_down);
+            if row
+                .item
+                .set_icon(Some(Image::new(&pixels, glyph::WIDTH, glyph::HEIGHT)))
+                .is_ok()
+            {
+                row.shown = Some(icon);
+            }
+        }
+        if let Some(r) = r {
+            let _ = row.item.set_text(label(r, close, lang));
+        }
     }
     if let Some(r) = s.readings.iter().find(|r| r.market == s.pinned) {
         let name = market(s.pinned, lang);
@@ -258,9 +325,11 @@ fn render(s: &Snapshot, built: &Built, closes: &BTreeMap<Instrument, f64>, tray:
         }
         let _ = tray.set_tooltip(Some(&tip));
         #[cfg(target_os = "macos")]
-        let _ = tray.set_title(Some(format!(
-            "{name} {price}{}",
-            if r.status == Status::Live { "" } else { " ·" }
+        let _ = tray.set_title(Some(format_title(
+            name,
+            r.quote.as_ref().map(|q| q.price),
+            closes.get(&s.pinned).copied(),
+            r.status == Status::Live,
         )));
     }
     if let (Some(item), Some(a)) = (&built.last, &s.last_alert) {
@@ -282,7 +351,31 @@ fn render(s: &Snapshot, built: &Built, closes: &BTreeMap<Instrument, f64>, tray:
 
 #[cfg(test)]
 mod tests {
-    use super::format_label;
+    use super::{format_label, format_title};
+
+    #[test]
+    fn title_shows_direction_and_marks_unusual_status() {
+        assert_eq!(
+            format_title("工行", Some(760.52), Some(758.93), true),
+            "工行 760.52 ▲0.21%"
+        );
+        assert_eq!(
+            format_title("建行", Some(762.61), Some(763.07), true),
+            "建行 762.61 ▼0.06%"
+        );
+        assert_eq!(
+            format_title("招行", Some(762.97), Some(762.97), true),
+            "招行 762.97 0.00%"
+        );
+        assert_eq!(
+            format_title("国际金", Some(3547.02), None, false),
+            "国际金 3547.02 ·"
+        );
+        assert_eq!(
+            format_title("上金所", None, Some(761.0), false),
+            "上金所 — ·"
+        );
+    }
 
     #[test]
     fn labels_show_change_and_only_unusual_status() {

@@ -1,5 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod commands;
+mod glyph;
 mod migrate;
 mod text;
 mod tray;
@@ -106,18 +107,11 @@ fn main() {
             let notifier = core.clone();
             app.manage(core.start(Feeds::new()?, move |alert| {
                 let lang = notifier.snapshot().map(|s| s.lang).unwrap_or_default();
-                let t = text::text(lang);
-                let body = format!(
-                    "{} {:.2} · {} {:.2}",
-                    text::market(alert.market, lang),
-                    alert.price,
-                    t.target,
-                    alert.target
-                );
+                let (title, body) = text::alert_message(&alert, lang);
                 if let Err(e) = handle
                     .notification()
                     .builder()
-                    .title(t.alert_title)
+                    .title(title)
                     .body(body)
                     .show()
                 {
