@@ -1,0 +1,238 @@
+/*
+ * Page shell and page grids. One content width, one page header, one gap for
+ * every page; page-specific grids below fall back to a single column on
+ * narrow windows. Loaded last so it settles layout over the module styles.
+ */
+:root {
+  --content-max: 1200px;
+  --gap: 16px;
+}
+article {
+  max-width: var(--content-max);
+  padding: 0 24px 24px;
+}
+
+/* ── Page header: same height, title size and action placement everywhere ── */
+.topbar,
+.detail-head {
+  min-height: 64px;
+  height: auto;
+  padding: 10px 0;
+  margin: 0;
+  align-items: center;
+}
+h1,
+.detail-id h1 {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+
+/* ── Overview: dashboard grid ──────────────────────────
+ *   header | header
+ *   summary| summary
+ *   trend  | ranking
+ *   holdings (full width)
+ *   market strip (full width)
+ * Spacing uses bottom margins rather than row-gap, so rows that are absent
+ * (no summary, no holdings) leave no extra space.
+ */
+.overview-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "sum"
+    "trend"
+    "hold"
+    "bench"
+    "rank";
+  column-gap: var(--gap);
+  align-content: start;
+}
+/* Wide windows: the ranking moves up beside the trend. */
+@media (min-width: 1181px) {
+  .overview-page {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+    grid-template-areas:
+      "head head"
+      "sum sum"
+      "trend rank"
+      "hold hold"
+      "bench bench";
+  }
+  .overview-page .rank li {
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+}
+.overview-page > .topbar {
+  grid-area: head;
+}
+.overview-page > .summary {
+  grid-area: sum;
+  margin: 0 0 var(--gap);
+}
+.overview-page > .trend {
+  grid-area: trend;
+  margin: 0 0 var(--gap);
+}
+.overview-page > .holdings,
+.overview-page > .emptystate {
+  grid-area: hold;
+  margin: 0 0 var(--gap);
+  gap: var(--gap);
+}
+.overview-page .ov-grid {
+  display: contents;
+}
+.overview-page .ov-grid > .card {
+  margin: 0 0 var(--gap);
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--g-card);
+  box-shadow: var(--shadow);
+}
+.overview-page .ov-grid > .card > .cardhead {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+/* Ranking beside the trend: rows share the card height instead of leaving a gap. */
+.overview-page .rank {
+  grid-area: rank;
+  display: flex;
+  flex-direction: column;
+}
+.overview-page .rank ol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.overview-page .rank li button {
+  max-height: 64px;
+}
+
+/* Market strip: benchmarks as equal tiles in one row. */
+.overview-page .ov-grid > .bench {
+  grid-area: bench;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  overflow: hidden;
+  padding: 14px 0 12px;
+}
+.overview-page .bench > .cardhead {
+  grid-column: 1 / -1;
+  margin: 0 18px 8px;
+}
+/* Narrow tiles stack name, price and change; wide tiles put the change beside the price. */
+.overview-page .bench-row {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "name"
+    "price"
+    "badge";
+  align-items: end;
+  gap: 6px 8px;
+  min-height: 0;
+  margin-left: -1px;
+  padding: 6px 18px;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+}
+.overview-page .bench-name {
+  grid-area: name;
+}
+.overview-page .bench-row b {
+  grid-area: price;
+  justify-self: start;
+  font-size: 16px;
+}
+.overview-page .bench-row .badge {
+  grid-area: badge;
+  justify-self: start;
+  min-width: 0;
+}
+@media (min-width: 1181px) {
+  .overview-page .bench-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name name"
+      "price badge";
+  }
+  .overview-page .bench-row .badge {
+    justify-self: end;
+  }
+}
+
+/* ── Calculator: inputs on the left, results follow alongside ── */
+.calc-layout {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, 360px);
+  grid-template-areas:
+    "buy sell result"
+    "fees fees result";
+  align-items: start;
+  gap: var(--gap);
+}
+.calc-layout > .calc-section:nth-child(1) {
+  grid-area: buy;
+}
+.calc-layout > .calc-section:nth-child(2) {
+  grid-area: sell;
+}
+.calc-layout > .calc-fees {
+  grid-area: fees;
+}
+.calc-layout > .calc-result {
+  grid-area: result;
+  position: sticky;
+  top: 16px;
+  gap: 14px 20px;
+}
+.calc-result > div:not(.calc-hero) {
+  flex: 1 1 130px;
+}
+.calc-layout > .calc-section:nth-child(1),
+.calc-layout > .calc-section:nth-child(2) {
+  align-self: stretch;
+}
+
+/* ── Settings: same content width as every other page (two columns) ── */
+@media (min-width: 1181px) {
+  .settings {
+    max-width: none;
+  }
+}
+
+/* ── Narrow windows: one reading column per page ── */
+@media (max-width: 1180px) {
+  .calc-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "buy sell"
+      "result result"
+      "fees fees";
+  }
+  .calc-layout > .calc-result {
+    position: static;
+  }
+}
+@media (max-width: 860px) {
+  article {
+    padding: 0 16px 20px;
+  }
+  .overview-page .ov-grid > .bench {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .calc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "buy"
+      "sell"
+      "result"
+      "fees";
+  }
+}

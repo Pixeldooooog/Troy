@@ -22,3 +22,5 @@ are on [GitHub Releases](https://github.com/Pixeldooooog/Troy/releases).
 - The price alert popover closes when you click outside it.
 - The sidebar explains the menu-bar dot and any delayed or stale status dots on screen.
 - The scrolling ticker only appears while the sidebar is collapsed.
+- The detail chart fills the window height and draws at its real size, so axis labels no longer grow with wide windows.
+- One page layout across the app: the same content width, page header and spacing on every page. On wide windows the overview puts the price ranking beside the trend and shows benchmarks as a strip of tiles, so it fits on one screen; the trend plot shortens on shorter windows. On wide windows the calculator keeps its results beside the inputs.

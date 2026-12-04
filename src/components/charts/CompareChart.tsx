@@ -35,6 +35,15 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
     if (plot.current) observer.observe(plot.current);
     return () => observer.disconnect();
   }, []);
+  // Shorter windows get a shorter plot so the overview fits on one screen; ~460 px
+  // is what the header, holdings and market strip need around the chart.
+  const fit = () => Math.round(Math.min(324, Math.max(220, window.innerHeight - 460)));
+  const [plotHeight, setPlotHeight] = useState(fit);
+  useEffect(() => {
+    const resize = () => setPlotHeight(fit());
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
 
   // "index" draws the same shape as "percent"; the toggle only offers percent.
   const stored = settings.compareAxis === "index" ? "percent" : settings.compareAxis;
@@ -83,8 +92,8 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
   const left = 4,
     right = width - 62,
     top = 10,
-    bottom = 300,
-    height = 324;
+    height = plotHeight,
+    bottom = height - 24;
   const x = (time: number) => left + ((time - start) / (end - start)) * (right - left);
   const y = (price: number) => top + ((ymax - price) / (ymax - ymin)) * (bottom - top);
   const display = (n: number) => (axis === "percent" ? signed(n) + "%" : fmt(n));

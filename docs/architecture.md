@@ -32,7 +32,7 @@ Troy 是在同一仓库维护的本地桌面应用，为 macOS 和 Windows 分�
 │   ├── lib/                  IPC 封装 (api.ts)、类型、品种、持仓计算、格式化
 │   ├── i18n/                 zh / en 文案
 │   ├── store/                本地偏好（语言、主题、持仓）
-│   ├── styles/               设计令牌（tokens.css）、纹理与渐变层（texture.css：纹理集中在侧栏与主卡片顶部；纹理图须为本地文件以符合 CSP）与分模块样式
+│   ├── styles/               设计令牌（tokens.css）、纹理与渐变层（texture.css：纹理集中在侧栏与主卡片顶部；纹理图须为本地文件以符合 CSP）、页面外壳与页面网格（shell.css：统一内容宽度、页头与间距，宽窗口下总览与计算器分栏）与分模块样式
 │   └── mocks/                浏览器模式下的 Tauri 模拟
 ├── src-tauri/              Tauri 2 宿主：命令、多语言托盘、数据迁移、开机自启、自动更新
 │   ├── tauri.conf.json       应用标识、窗口、平台打包设置

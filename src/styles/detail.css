@@ -328,3 +328,31 @@ select {
 .target-editor input::-webkit-inner-spin-button {
   appearance: none;
 }
+/* The detail chart grows to fill the window height below the header. */
+.content,
+.swipe-viewport,
+.swipe-track,
+.swipe-page,
+article:has(> .chart),
+.chart {
+  display: flex;
+  flex-direction: column;
+}
+.swipe-viewport,
+.swipe-track,
+.swipe-page,
+article:has(> .chart),
+.chart {
+  flex: 1 0 auto;
+}
+.candle-plot {
+  position: relative;
+  flex: 1 1 220px;
+  min-height: 220px;
+}
+.candle-plot > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
