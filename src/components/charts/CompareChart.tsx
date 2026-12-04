@@ -19,7 +19,16 @@ function niceStep(span: number, count: number) {
   return [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? raw;
 }
 
-export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: number | null }) {
+export function CompareChart({
+  lines,
+  cnyPerUsd,
+  reserve = 0,
+}: {
+  lines: Line[];
+  cnyPerUsd: number | null;
+  /** Height the holdings rows need (summary card plus cards taller than the empty state). */
+  reserve?: number;
+}) {
   const t = useT();
   const [settings, update] = useSettings();
   const [choices, setChoices] = useState<Partial<Record<CompareAxis, Record<string, boolean>>>>({});
@@ -37,13 +46,13 @@ export function CompareChart({ lines, cnyPerUsd }: { lines: Line[]; cnyPerUsd: n
   }, []);
   // Shorter windows get a shorter plot so the overview fits on one screen; ~460 px
   // is what the header, holdings and market strip need around the chart.
-  const fit = () => Math.round(Math.min(324, Math.max(220, window.innerHeight - 460)));
-  const [plotHeight, setPlotHeight] = useState(fit);
+  const [viewport, setViewport] = useState(window.innerHeight);
   useEffect(() => {
-    const resize = () => setPlotHeight(fit());
+    const resize = () => setViewport(window.innerHeight);
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
+  const plotHeight = Math.round(Math.min(324, Math.max(220, viewport - 460 - reserve)));
 
   // "index" draws the same shape as "percent"; the toggle only offers percent.
   const stored = settings.compareAxis === "index" ? "percent" : settings.compareAxis;

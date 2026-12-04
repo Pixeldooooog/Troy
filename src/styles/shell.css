@@ -44,8 +44,8 @@ h1,
     "sum"
     "trend"
     "hold"
-    "bench"
-    "rank";
+    "rank"
+    "bench";
   column-gap: var(--gap);
   align-content: start;
 }
@@ -69,9 +69,40 @@ h1,
 .overview-page > .topbar {
   grid-area: head;
 }
+/* Holdings summary: a KPI card in the same tile language as the market strip. */
 .overview-page > .summary {
   grid-area: sum;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 0 var(--gap);
+  padding: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--g-card);
+  box-shadow: var(--shadow);
+}
+.overview-page > .summary > div,
+.overview-page > .summary > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "label label"
+    "value note";
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 2px 20px;
+}
+.overview-page > .summary span {
+  grid-area: label;
+  font-size: 12px;
+}
+.overview-page > .summary b {
+  grid-area: value;
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+.overview-page > .summary small {
+  grid-area: note;
+  font-size: 12px;
 }
 .overview-page > .trend {
   grid-area: trend;
@@ -132,7 +163,8 @@ h1,
     "name"
     "price"
     "badge";
-  align-items: end;
+  align-items: start;
+  align-content: start;
   gap: 6px 8px;
   min-height: 0;
   margin-left: -1px;
@@ -140,8 +172,11 @@ h1,
   border-top: 0;
   border-left: 1px solid var(--line);
 }
+/* Every tile reserves a two-line name, so prices and changes line up across the strip. */
 .overview-page .bench-name {
   grid-area: name;
+  align-content: start;
+  min-height: 34px;
 }
 .overview-page .bench-row b {
   grid-area: price;
@@ -163,6 +198,87 @@ h1,
   .overview-page .bench-row .badge {
     justify-self: end;
   }
+}
+
+/* Ranking below the trend (medium and narrow windows): a strip of bank tiles. */
+@media (max-width: 1180px) {
+  .overview-page .ov-grid > .rank {
+    padding: 14px 0 12px;
+    overflow: hidden;
+  }
+  .overview-page .rank > .cardhead {
+    margin: 0 18px 8px;
+  }
+  .overview-page .rank > .empty {
+    padding: 0 18px;
+  }
+  .overview-page .rank ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  }
+  .overview-page .rank li,
+  .overview-page .rank li + li {
+    margin-left: -1px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .overview-page .rank li button {
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name note"
+      "price price"
+      "bar bar";
+    gap: 6px 8px;
+    padding: 6px 18px;
+    text-align: left;
+  }
+  .overview-page .rank-name {
+    grid-area: name;
+  }
+  .overview-page .rank small {
+    grid-area: note;
+  }
+  .overview-page .rank b {
+    grid-area: price;
+    font-size: 16px;
+  }
+  .overview-page .rank .bar {
+    grid-area: bar;
+    height: 4px;
+  }
+}
+
+/* ── Detail header: name and price on top, meta line and actions below ── */
+.detail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title price"
+    "meta tools";
+  align-items: center;
+  gap: 6px 20px;
+}
+.detail-head .detail-id {
+  display: contents;
+}
+.detail-head .detail-id h1 {
+  grid-area: title;
+  min-width: 0;
+}
+.detail-head .detail-id p {
+  grid-area: meta;
+  margin: 0;
+}
+.detail-head .detail-price {
+  grid-area: price;
+  justify-self: end;
+  padding: 0;
+}
+.detail-head .toolbar {
+  grid-area: tools;
+  justify-self: end;
+  padding: 0;
 }
 
 /* ── Calculator: inputs on the left, results follow alongside ── */

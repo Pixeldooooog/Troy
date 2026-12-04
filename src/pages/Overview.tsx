@@ -160,7 +160,7 @@ export function Overview({
         <div className="cardhead">
           <h2>{t.trend}</h2>
         </div>
-        <CompareChart lines={lines} cnyPerUsd={rate} />
+        <CompareChart lines={lines} cnyPerUsd={rate} reserve={summary.count > 0 ? 134 : 0} />
       </section>
 
       {held.length === 0 ? (
@@ -188,6 +188,12 @@ export function Overview({
                       className={"dot " + tone(r?.status)}
                       title={r ? statusLabel(r, t) + " · " + sourceTiming(r, t) : ""}
                     />
+                    {/* Own P&L sits in the head row so every card keeps the same shape. */}
+                    {ownPnl != null && (
+                      <span className={"hold-pnl " + trendClass(ownPnl)} title={t.floatingPnl}>
+                        {money(ownPnl, true)}
+                      </span>
+                    )}
                   </div>
                   <div className="hold-price">
                     <b>{fmt(q?.price)}</b>
@@ -217,12 +223,6 @@ export function Overview({
                       <dt>{t.premium}</dt>
                       <dd>{signed(premium)}</dd>
                     </div>
-                    {ownPnl != null && (
-                      <div>
-                        <dt>{t.floatingPnl}</dt>
-                        <dd className={trendClass(ownPnl)}>{money(ownPnl, true)}</dd>
-                      </div>
-                    )}
                   </dl>
                 </button>
                 <button

@@ -149,6 +149,11 @@ h1 {
     transform 0.15s,
     box-shadow 0.15s;
 }
+.hold-pnl {
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
 .overview-page .holding:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
   transform: translateY(-1px);
